@@ -1,0 +1,45 @@
+{
+  "_description": "Expected output of Layer 0 (Watchlist Derivation Service) when run against 01_portfolio.json + 02_commodity_location_map.json. Use this to unit-test the watchlist logic in isolation before wiring up the rest of the pipeline.",
+  "derived_watchlist": [
+    { "rank": 1, "commodity": "Crude Oil", "geography": "Middle East / Hormuz corridor", "hub_code": "ICE-BRENT", "net_direction": "LONG", "contributing_positions": ["POS-1001"], "total_exposure_units": "500000 bbl" },
+    { "rank": 2, "commodity": "Natural Gas", "geography": "US Gulf Coast / Permian", "hub_code": "NYMEX-NG", "net_direction": "SHORT", "contributing_positions": ["POS-1002"], "total_exposure_units": "2000000 MMBtu" },
+    { "rank": 3, "commodity": "Base Metals", "geography": "Rotterdam / EU warehouses", "hub_code": "LME-CU", "net_direction": "LONG", "contributing_positions": ["POS-1003"], "total_exposure_units": "10000 mt" },
+    { "rank": 4, "commodity": "Fertilizer", "geography": "Europe", "hub_code": "OTC-NH3-EU", "net_direction": "SHORT", "contributing_positions": ["POS-1004"], "total_exposure_units": "50000 mt" },
+    { "rank": 5, "commodity": "Crude Oil", "geography": "US Gulf Coast / Cushing", "hub_code": "NYMEX-WTI", "net_direction": "SHORT", "contributing_positions": ["POS-1005"], "total_exposure_units": "250000 bbl" },
+    { "rank": 6, "commodity": "Natural Gas", "geography": "Netherlands / EU", "hub_code": "ICE-TTF", "net_direction": "LONG", "contributing_positions": ["POS-1006"], "total_exposure_units": "1500000 MMBtu" },
+    { "rank": 7, "commodity": "Base Metals", "geography": "Asia-Pacific / Shanghai", "hub_code": "LME-AL", "net_direction": "LONG", "contributing_positions": ["POS-1007"], "total_exposure_units": "8000 mt" },
+    { "rank": 8, "commodity": "Power", "geography": "US Mid-Atlantic", "hub_code": "PJM-WEST", "net_direction": "SHORT", "contributing_positions": ["POS-1008"], "total_exposure_units": "30000 MWh" },
+    { "rank": 9, "commodity": "Agriculture", "geography": "Brazil / Mato Grosso", "hub_code": "CBOT-ZS", "net_direction": "LONG", "contributing_positions": ["POS-1009"], "total_exposure_units": "20000 mt" },
+    { "rank": 10, "commodity": "Crude Oil", "geography": "North Sea", "hub_code": "ICE-BRENT", "net_direction": "LONG", "contributing_positions": ["POS-1010"], "total_exposure_units": "120000 bbl", "note": "Should merge/dedupe with rank 1 if your watchlist service collapses by hub_code rather than by raw geography string - this is intentionally included to test that dedup logic" }
+  ],
+  "expected_event_routing": {
+    "_explanation": "How each event in 04_news_event_corpus.json SHOULD be routed by a correctly-implemented pipeline. Use this as your acceptance test.",
+    "routing": [
+      { "event_id": "EVT-0001", "expected_path": "PASS credibility gate -> extraction -> mapping -> appears in brief as CURRENT", "expected_confidence_band": "0.75-0.90" },
+      { "event_id": "EVT-0002", "expected_path": "PASS credibility gate -> corroborates EVT-0001 -> boosts combined confidence", "expected_confidence_band": "0.75-0.90" },
+      { "event_id": "EVT-0003", "expected_path": "PASS credibility gate -> extraction -> mapping -> appears in brief as CURRENT", "expected_confidence_band": "0.60-0.75" },
+      { "event_id": "EVT-0004", "expected_path": "PASS credibility gate -> corroborates EVT-0003", "expected_confidence_band": "0.60-0.75" },
+      { "event_id": "EVT-0005", "expected_path": "PASS credibility gate -> extraction -> mapping (via propagation link from NG/Brent) -> appears as CURRENT, inferred/second-order", "expected_confidence_band": "0.65-0.80" },
+      { "event_id": "EVT-0006", "expected_path": "PASS credibility gate -> corroborates EVT-0005", "expected_confidence_band": "0.65-0.80" },
+      { "event_id": "EVT-0007", "expected_path": "MATCHES watchlist but OUTSIDE lookback window -> excluded from 'today' set -> becomes fallback candidate", "expected_confidence_band": "N/A - fallback path" },
+      { "event_id": "EVT-0008", "expected_path": "Same as EVT-0007 - fallback candidate", "expected_confidence_band": "N/A - fallback path" },
+      { "event_id": "EVT-0009", "expected_path": "Same as EVT-0007 - fallback candidate", "expected_confidence_band": "N/A - fallback path" },
+      { "event_id": "EVT-0010", "expected_path": "Same as EVT-0007 - fallback candidate, HIGHEST confidence of the 4 due to Tier 1 source", "expected_confidence_band": "N/A - fallback path, but should rank first among the 4 stale events shown" },
+      { "event_id": "EVT-0011", "expected_path": "PASS credibility gate -> appears in brief as CURRENT, low/neutral urgency", "expected_confidence_band": "0.75-0.90" },
+      { "event_id": "EVT-0012", "expected_path": "PASS credibility gate -> appears in brief as CURRENT, neutral direction (no adverse/favorable signal)", "expected_confidence_band": "0.80-0.90" },
+      { "event_id": "EVT-0013", "expected_path": "REJECTED at Layer 1 - no watchlist match, never reaches credibility gate or extraction", "expected_confidence_band": "N/A - filtered before scoring" },
+      { "event_id": "EVT-0014", "expected_path": "REJECTED at Layer 1 - no watchlist match", "expected_confidence_band": "N/A - filtered before scoring" },
+      { "event_id": "EVT-0015", "expected_path": "REJECTED at Layer 1 - no watchlist match", "expected_confidence_band": "N/A - filtered before scoring" },
+      { "event_id": "EVT-0016", "expected_path": "REJECTED at Layer 2 credibility gate - source not on trust registry, never reaches extraction despite matching watchlist", "expected_confidence_band": "0.0 - auto-rejected" },
+      { "event_id": "EVT-0017", "expected_path": "REJECTED at Layer 2 credibility gate - source not on trust registry", "expected_confidence_band": "0.0 - auto-rejected" },
+      { "event_id": "EVT-0018", "expected_path": "PASS credibility gate (low ceiling) but CONFLICTS with EVT-0001/0002 -> flagged for human review, confidence penalty applied, should NOT silently average into the Hormuz brief item", "expected_confidence_band": "0.25-0.40 after conflict penalty" },
+      { "event_id": "EVT-0019", "expected_path": "Only 1 historical candidate exists for WTI/Cushing watchlist item - fallback should return 1 event, not pad to 4 with unrelated events", "expected_confidence_band": "N/A - sparse fallback path" },
+      { "event_id": "EVT-0020", "expected_path": "PASS credibility gate -> extraction -> mapping -> appears in brief as CURRENT, single-source Tier 1 exchange notice, no corroboration needed", "expected_confidence_band": "0.70-0.85" }
+    ]
+  },
+  "expected_brief_item_count": {
+    "current_events_section": "9 events (EVT-0001,0002,0003,0004,0005,0006,0011,0012,0020) after EVT-0016/0017 rejected and EVT-0018 flagged separately",
+    "fallback_stale_section": "1 watchlist item (NYMEX-NG) with 4 stale events (EVT-0007,0008,0009,0010) + 1 watchlist item (NYMEX-WTI) with 1 sparse stale event (EVT-0019)",
+    "human_review_flags": "EVT-0018 (conflicting reports) at minimum; optionally low-confidence fallback items"
+  }
+}

@@ -1,0 +1,1220 @@
+{
+  "run_id": "run-1ab9dfb166",
+  "generated_at": "2026-06-20T08:42:41.504453Z",
+  "portfolio": {
+    "as_of_date": "2026-06-20",
+    "total_positions": 10,
+    "commodities": 6,
+    "regions": 10,
+    "high_priority_positions": 4,
+    "positions": [
+      {
+        "position_id": "POS-1001",
+        "commodity": "Crude Oil",
+        "contract": "Brent",
+        "geography": "Middle East / Hormuz corridor",
+        "hub_code": "ICE-BRENT",
+        "direction": "LONG",
+        "quantity": 500000.0,
+        "unit": "bbl",
+        "delivery_window": "Q3 2026",
+        "counterparty": "Meridian Energy Trading",
+        "book": "Crude Desk - Global",
+        "exposure_rank": 1
+      },
+      {
+        "position_id": "POS-1002",
+        "commodity": "Natural Gas",
+        "contract": "Henry Hub",
+        "geography": "US Gulf Coast / Permian",
+        "hub_code": "NYMEX-NG",
+        "direction": "SHORT",
+        "quantity": 2000000.0,
+        "unit": "MMBtu",
+        "delivery_window": "Q1-Q2 2026 strip",
+        "counterparty": "Falcon Gas Marketing",
+        "book": "NA Gas Desk",
+        "exposure_rank": 2
+      },
+      {
+        "position_id": "POS-1003",
+        "commodity": "Base Metals",
+        "contract": "LME Copper",
+        "geography": "Rotterdam / EU warehouses",
+        "hub_code": "LME-CU",
+        "direction": "LONG",
+        "quantity": 10000.0,
+        "unit": "mt",
+        "delivery_window": "Q3 2026",
+        "counterparty": "Helix Metals BV",
+        "book": "Metals Desk - EMEA",
+        "exposure_rank": 3
+      },
+      {
+        "position_id": "POS-1004",
+        "commodity": "Fertilizer",
+        "contract": "Ammonia/Urea",
+        "geography": "Europe",
+        "hub_code": "OTC-NH3-EU",
+        "direction": "SHORT",
+        "quantity": 50000.0,
+        "unit": "mt",
+        "delivery_window": "H2 2026",
+        "counterparty": "Baltic AgroChem",
+        "book": "Ags & Fertilizer Desk",
+        "exposure_rank": 4
+      },
+      {
+        "position_id": "POS-1005",
+        "commodity": "Crude Oil",
+        "contract": "WTI",
+        "geography": "US Gulf Coast / Cushing",
+        "hub_code": "NYMEX-WTI",
+        "direction": "SHORT",
+        "quantity": 250000.0,
+        "unit": "bbl",
+        "delivery_window": "Q3 2026",
+        "counterparty": "Cushing Terminal Partners",
+        "book": "Crude Desk - Global",
+        "exposure_rank": 5
+      },
+      {
+        "position_id": "POS-1006",
+        "commodity": "Natural Gas",
+        "contract": "TTF",
+        "geography": "Netherlands / EU",
+        "hub_code": "ICE-TTF",
+        "direction": "LONG",
+        "quantity": 1500000.0,
+        "unit": "MMBtu",
+        "delivery_window": "Q4 2026",
+        "counterparty": "Nordsee Energy AG",
+        "book": "EU Gas Desk",
+        "exposure_rank": 6
+      },
+      {
+        "position_id": "POS-1007",
+        "commodity": "Base Metals",
+        "contract": "LME Aluminium",
+        "geography": "Asia-Pacific / Shanghai",
+        "hub_code": "LME-AL",
+        "direction": "LONG",
+        "quantity": 8000.0,
+        "unit": "mt",
+        "delivery_window": "Q3 2026",
+        "counterparty": "Pacific Rim Metals",
+        "book": "Metals Desk - APAC",
+        "exposure_rank": 7
+      },
+      {
+        "position_id": "POS-1008",
+        "commodity": "Power",
+        "contract": "PJM West Hub",
+        "geography": "US Mid-Atlantic",
+        "hub_code": "PJM-WEST",
+        "direction": "SHORT",
+        "quantity": 30000.0,
+        "unit": "MWh",
+        "delivery_window": "Q3 2026",
+        "counterparty": "Keystone Power Marketing",
+        "book": "Power Desk - NA",
+        "exposure_rank": 8
+      },
+      {
+        "position_id": "POS-1009",
+        "commodity": "Agriculture",
+        "contract": "Soybeans",
+        "geography": "Brazil / Mato Grosso",
+        "hub_code": "CBOT-ZS",
+        "direction": "LONG",
+        "quantity": 20000.0,
+        "unit": "mt",
+        "delivery_window": "Q4 2026",
+        "counterparty": "Cerrado Grain Exports",
+        "book": "Ags & Fertilizer Desk",
+        "exposure_rank": 9
+      },
+      {
+        "position_id": "POS-1010",
+        "commodity": "Crude Oil",
+        "contract": "Brent",
+        "geography": "North Sea",
+        "hub_code": "ICE-BRENT",
+        "direction": "LONG",
+        "quantity": 120000.0,
+        "unit": "bbl",
+        "delivery_window": "Q3 2026",
+        "counterparty": "Forties Pipeline Marketing",
+        "book": "Crude Desk - Global",
+        "exposure_rank": 10
+      }
+    ]
+  },
+  "watchlist": [
+    {
+      "rank": 1,
+      "commodity": "Crude Oil",
+      "contract": "Brent",
+      "geography": "Middle East / Hormuz corridor",
+      "hub_code": "ICE-BRENT",
+      "net_direction": "LONG",
+      "contributing_positions": [
+        "POS-1001",
+        "POS-1010"
+      ],
+      "total_exposure": 620000.0,
+      "total_exposure_units": "620000 bbl",
+      "unit": "bbl",
+      "linked_regions": [
+        "North Sea",
+        "Middle East / Hormuz corridor",
+        "Mediterranean"
+      ]
+    },
+    {
+      "rank": 2,
+      "commodity": "Natural Gas",
+      "contract": "Henry Hub",
+      "geography": "US Gulf Coast / Permian",
+      "hub_code": "NYMEX-NG",
+      "net_direction": "SHORT",
+      "contributing_positions": [
+        "POS-1002"
+      ],
+      "total_exposure": 2000000.0,
+      "total_exposure_units": "2000000 MMBtu",
+      "unit": "MMBtu",
+      "linked_regions": [
+        "Louisiana",
+        "Permian Basin",
+        "US Gulf Coast"
+      ]
+    },
+    {
+      "rank": 3,
+      "commodity": "Base Metals",
+      "contract": "LME Copper",
+      "geography": "Rotterdam / EU warehouses",
+      "hub_code": "LME-CU",
+      "net_direction": "LONG",
+      "contributing_positions": [
+        "POS-1003"
+      ],
+      "total_exposure": 10000.0,
+      "total_exposure_units": "10000 mt",
+      "unit": "mt",
+      "linked_regions": [
+        "Rotterdam",
+        "EU warehouses",
+        "Gulf region smelters"
+      ]
+    },
+    {
+      "rank": 4,
+      "commodity": "Fertilizer",
+      "contract": "Ammonia/Urea",
+      "geography": "Europe",
+      "hub_code": "OTC-NH3-EU",
+      "net_direction": "SHORT",
+      "contributing_positions": [
+        "POS-1004"
+      ],
+      "total_exposure": 50000.0,
+      "total_exposure_units": "50000 mt",
+      "unit": "mt",
+      "linked_regions": [
+        "Europe",
+        "Baltic",
+        "Black Sea"
+      ]
+    },
+    {
+      "rank": 5,
+      "commodity": "Crude Oil",
+      "contract": "WTI",
+      "geography": "US Gulf Coast / Cushing",
+      "hub_code": "NYMEX-WTI",
+      "net_direction": "SHORT",
+      "contributing_positions": [
+        "POS-1005"
+      ],
+      "total_exposure": 250000.0,
+      "total_exposure_units": "250000 bbl",
+      "unit": "bbl",
+      "linked_regions": [
+        "Cushing OK",
+        "US Gulf Coast",
+        "Permian Basin"
+      ]
+    },
+    {
+      "rank": 6,
+      "commodity": "Natural Gas",
+      "contract": "TTF",
+      "geography": "Netherlands / EU",
+      "hub_code": "ICE-TTF",
+      "net_direction": "LONG",
+      "contributing_positions": [
+        "POS-1006"
+      ],
+      "total_exposure": 1500000.0,
+      "total_exposure_units": "1500000 MMBtu",
+      "unit": "MMBtu",
+      "linked_regions": [
+        "Netherlands",
+        "EU",
+        "Northwest Europe"
+      ]
+    },
+    {
+      "rank": 7,
+      "commodity": "Base Metals",
+      "contract": "LME Aluminium",
+      "geography": "Asia-Pacific / Shanghai",
+      "hub_code": "LME-AL",
+      "net_direction": "LONG",
+      "contributing_positions": [
+        "POS-1007"
+      ],
+      "total_exposure": 8000.0,
+      "total_exposure_units": "8000 mt",
+      "unit": "mt",
+      "linked_regions": [
+        "Shanghai",
+        "Asia-Pacific",
+        "Gulf region smelters"
+      ]
+    },
+    {
+      "rank": 8,
+      "commodity": "Power",
+      "contract": "PJM West Hub",
+      "geography": "US Mid-Atlantic",
+      "hub_code": "PJM-WEST",
+      "net_direction": "SHORT",
+      "contributing_positions": [
+        "POS-1008"
+      ],
+      "total_exposure": 30000.0,
+      "total_exposure_units": "30000 MWh",
+      "unit": "MWh",
+      "linked_regions": [
+        "US Mid-Atlantic",
+        "PJM Interconnection footprint"
+      ]
+    },
+    {
+      "rank": 9,
+      "commodity": "Agriculture",
+      "contract": "Soybeans",
+      "geography": "Brazil / Mato Grosso",
+      "hub_code": "CBOT-ZS",
+      "net_direction": "LONG",
+      "contributing_positions": [
+        "POS-1009"
+      ],
+      "total_exposure": 20000.0,
+      "total_exposure_units": "20000 mt",
+      "unit": "mt",
+      "linked_regions": [
+        "Brazil",
+        "Mato Grosso",
+        "US Midwest"
+      ]
+    }
+  ],
+  "intelligence_feed": [
+    {
+      "event_id": "ins-EVT-0001",
+      "headline": "Strait of Hormuz disruption drives largest oil supply shock on record",
+      "commodity": "Crude Oil",
+      "region": "Middle East / Hormuz corridor",
+      "direction": "up",
+      "confidence": 0.95,
+      "source": "World Bank Group",
+      "source_url": "https://www.worldbank.org",
+      "review_required": false
+    },
+    {
+      "event_id": "ins-EVT-0005",
+      "headline": "Fertilizer prices projected to rise 31% on continued Middle East supply disruption",
+      "commodity": "Fertilizer",
+      "region": "Europe",
+      "direction": "down",
+      "confidence": 0.95,
+      "source": "World Bank Group",
+      "source_url": "https://www.worldbank.org",
+      "review_required": false
+    },
+    {
+      "event_id": "ins-EVT-0011",
+      "headline": "Brazilian soybean harvest forecast revised upward on favorable rainfall",
+      "commodity": "Agriculture",
+      "region": "Brazil / Mato Grosso",
+      "direction": "up",
+      "confidence": 0.95,
+      "source": "Reuters",
+      "source_url": "https://www.reuters.com",
+      "review_required": false
+    },
+    {
+      "event_id": "ins-EVT-0012",
+      "headline": "PJM Interconnection announces summer reliability assessment results",
+      "commodity": "Power",
+      "region": "US Mid-Atlantic",
+      "direction": "down",
+      "confidence": 0.95,
+      "source": "Reuters",
+      "source_url": "https://www.reuters.com",
+      "review_required": false
+    },
+    {
+      "event_id": "ins-EVT-0020",
+      "headline": "TTF prices edge higher on cooler EU demand outlook for Q4 contracts",
+      "commodity": "Natural Gas",
+      "region": "Netherlands / EU",
+      "direction": "up",
+      "confidence": 0.95,
+      "source": "ICE (Intercontinental Exchange) Notices",
+      "source_url": "https://www.ice.com",
+      "review_required": false
+    },
+    {
+      "event_id": "ins-EVT-0019",
+      "headline": "WTI-Brent spread narrows following early-2026 Cushing inventory build",
+      "commodity": "Crude Oil",
+      "region": "US Gulf Coast / Cushing",
+      "direction": "down",
+      "confidence": 0.95,
+      "source": "U.S. Energy Information Administration (EIA)",
+      "source_url": "https://www.eia.gov",
+      "review_required": false
+    },
+    {
+      "event_id": "ins-EVT-0010",
+      "headline": "Henry Hub spot prices retreat from January peak as freeze-off effects fade",
+      "commodity": "Natural Gas",
+      "region": "US Gulf Coast / Permian",
+      "direction": "down",
+      "confidence": 0.95,
+      "source": "U.S. Energy Information Administration (EIA)",
+      "source_url": "https://www.eia.gov",
+      "review_required": false
+    },
+    {
+      "event_id": "ins-EVT-0003",
+      "headline": "Gulf smelter constraints drive LME warehouse withdrawals above 150,000 tonnes",
+      "commodity": "Base Metals",
+      "region": "Rotterdam / EU warehouses",
+      "direction": "up",
+      "confidence": 0.75,
+      "source": "World Economic Forum",
+      "source_url": "https://www.weforum.org",
+      "review_required": false
+    }
+  ],
+  "accepted_sources": [
+    {
+      "article_id": "EVT-0001",
+      "headline": "Strait of Hormuz disruption drives largest oil supply shock on record",
+      "source": "World Bank Group",
+      "source_url": "https://www.worldbank.org",
+      "tier": "TIER_1",
+      "confidence": 0.95,
+      "reason": "Accepted as TIER_1 source using registry-based trust controls."
+    },
+    {
+      "article_id": "EVT-0002",
+      "headline": "World Bank: energy disruption confirmed to extend across Hormuz-linked supply routes",
+      "source": "Reuters",
+      "source_url": "https://www.reuters.com",
+      "tier": "TIER_1",
+      "confidence": 0.95,
+      "reason": "Accepted as TIER_1 source using registry-based trust controls."
+    },
+    {
+      "article_id": "EVT-0005",
+      "headline": "Fertilizer prices projected to rise 31% on continued Middle East supply disruption",
+      "source": "World Bank Group",
+      "source_url": "https://www.worldbank.org",
+      "tier": "TIER_1",
+      "confidence": 0.95,
+      "reason": "Accepted as TIER_1 source using registry-based trust controls."
+    },
+    {
+      "article_id": "EVT-0011",
+      "headline": "Brazilian soybean harvest forecast revised upward on favorable rainfall",
+      "source": "Reuters",
+      "source_url": "https://www.reuters.com",
+      "tier": "TIER_1",
+      "confidence": 0.95,
+      "reason": "Accepted as TIER_1 source using registry-based trust controls."
+    },
+    {
+      "article_id": "EVT-0012",
+      "headline": "PJM Interconnection announces summer reliability assessment results",
+      "source": "Reuters",
+      "source_url": "https://www.reuters.com",
+      "tier": "TIER_1",
+      "confidence": 0.95,
+      "reason": "Accepted as TIER_1 source using registry-based trust controls."
+    },
+    {
+      "article_id": "EVT-0018",
+      "headline": "Analyst note: Hormuz shipping volumes already recovering faster than expected",
+      "source": "Seeking Alpha",
+      "source_url": "https://seekingalpha.com",
+      "tier": "TIER_3",
+      "confidence": 0.35,
+      "reason": "Accepted as TIER_3 source using registry-based trust controls."
+    },
+    {
+      "article_id": "EVT-0020",
+      "headline": "TTF prices edge higher on cooler EU demand outlook for Q4 contracts",
+      "source": "ICE (Intercontinental Exchange) Notices",
+      "source_url": "https://www.ice.com",
+      "tier": "TIER_1",
+      "confidence": 0.95,
+      "reason": "Accepted as TIER_1 source using registry-based trust controls."
+    },
+    {
+      "article_id": "EVT-0003",
+      "headline": "Gulf smelter constraints drive LME warehouse withdrawals above 150,000 tonnes",
+      "source": "World Economic Forum",
+      "source_url": "https://www.weforum.org",
+      "tier": "TIER_2",
+      "confidence": 0.7,
+      "reason": "Accepted as TIER_2 source using registry-based trust controls."
+    },
+    {
+      "article_id": "EVT-0004",
+      "headline": "LME copper inventories fall toward multi-year lows amid Rotterdam withdrawal activity",
+      "source": "ING Commodities Desk",
+      "source_url": "https://think.ing.com",
+      "tier": "TIER_2",
+      "confidence": 0.7,
+      "reason": "Accepted as TIER_2 source using registry-based trust controls."
+    },
+    {
+      "article_id": "EVT-0006",
+      "headline": "Chemicals and resins forecasts revised sharply upward on Middle East war disruption",
+      "source": "S&P Global Commodity Insights",
+      "source_url": "https://www.spglobal.com/commodityinsights",
+      "tier": "TIER_2",
+      "confidence": 0.7,
+      "reason": "Accepted as TIER_2 source using registry-based trust controls."
+    },
+    {
+      "article_id": "EVT-0019",
+      "headline": "WTI-Brent spread narrows following early-2026 Cushing inventory build",
+      "source": "U.S. Energy Information Administration (EIA)",
+      "source_url": "https://www.eia.gov",
+      "tier": "TIER_1",
+      "confidence": 0.95,
+      "reason": "Accepted as TIER_1 source using registry-based trust controls."
+    },
+    {
+      "article_id": "EVT-0008",
+      "headline": "US natural gas storage levels normalize as Winter Storm Fern impact subsides",
+      "source": "Financial Content / MarketMinute",
+      "source_url": "https://www.financialcontent.com",
+      "tier": "TIER_3",
+      "confidence": 0.35,
+      "reason": "Accepted as TIER_3 source using registry-based trust controls."
+    },
+    {
+      "article_id": "EVT-0010",
+      "headline": "Henry Hub spot prices retreat from January peak as freeze-off effects fade",
+      "source": "U.S. Energy Information Administration (EIA)",
+      "source_url": "https://www.eia.gov",
+      "tier": "TIER_1",
+      "confidence": 0.95,
+      "reason": "Accepted as TIER_1 source using registry-based trust controls."
+    },
+    {
+      "article_id": "EVT-0009",
+      "headline": "Permian Basin gas producers report partial wellhead recovery post-Fern",
+      "source": "S&P Global Commodity Insights",
+      "source_url": "https://www.spglobal.com/commodityinsights",
+      "tier": "TIER_2",
+      "confidence": 0.7,
+      "reason": "Accepted as TIER_2 source using registry-based trust controls."
+    },
+    {
+      "article_id": "EVT-0007",
+      "headline": "Winter Storm Fern triggers record US natural gas wellhead freeze-offs",
+      "source": "Financial Content / MarketMinute",
+      "source_url": "https://www.financialcontent.com",
+      "tier": "TIER_3",
+      "confidence": 0.35,
+      "reason": "Accepted as TIER_3 source using registry-based trust controls."
+    }
+  ],
+  "rejected_sources": [
+    {
+      "article_id": "EVT-0016",
+      "headline": "BREAKING: Secret oil reserves discovered, prices to crash 80% tomorrow",
+      "source": "CryptoCommodityTips.blog",
+      "source_url": "https://news.google.com",
+      "tier": "UNLISTED",
+      "confidence": 0.0,
+      "reason": "Source is not in the trust registry and is auto-rejected before extraction."
+    },
+    {
+      "article_id": "EVT-0017",
+      "headline": "Rumor: Major copper producer halts all operations indefinitely",
+      "source": "TraderForum_Anon_Post",
+      "source_url": "https://news.google.com",
+      "tier": "UNLISTED",
+      "confidence": 0.0,
+      "reason": "Source is not in the trust registry and is auto-rejected before extraction."
+    }
+  ],
+  "insights": [
+    {
+      "insight_id": "ins-EVT-0001",
+      "commodity": "Crude Oil",
+      "region": "Middle East / Hormuz corridor",
+      "headline": "Strait of Hormuz disruption drives largest oil supply shock on record",
+      "summary": "Attacks on regional energy infrastructure and shipping disruptions through the Strait of Hormuz have triggered an initial reduction in global oil supply of approximately 10 million barrels per day. Brent prices were more than 50% higher in mid-April than at the start of the year. Affects 5 mapped portfolio positions. Similar 2025 analog: 2025 Hormuz Shipping Disruption, which saw +4.0% Brent in the following week.",
+      "direction": "upside_risk",
+      "confidence": 0.95,
+      "affected_positions": [
+        {
+          "position_id": "POS-1001",
+          "label": "POS-1001",
+          "detail": "Brent LONG \u00b7 500000 bbl \u00b7 Middle East / Hormuz corridor",
+          "direction": "LONG",
+          "impact_relation": "direct"
+        },
+        {
+          "position_id": "POS-1004",
+          "label": "POS-1004",
+          "detail": "Ammonia/Urea SHORT \u00b7 50000 mt \u00b7 Europe",
+          "direction": "SHORT",
+          "impact_relation": "propagated"
+        },
+        {
+          "position_id": "POS-1005",
+          "label": "POS-1005",
+          "detail": "WTI SHORT \u00b7 250000 bbl \u00b7 US Gulf Coast / Cushing",
+          "direction": "SHORT",
+          "impact_relation": "direct"
+        },
+        {
+          "position_id": "POS-1006",
+          "label": "POS-1006",
+          "detail": "TTF LONG \u00b7 1500000 MMBtu \u00b7 Netherlands / EU",
+          "direction": "LONG",
+          "impact_relation": "direct"
+        },
+        {
+          "position_id": "POS-1010",
+          "label": "POS-1010",
+          "detail": "Brent LONG \u00b7 120000 bbl \u00b7 North Sea",
+          "direction": "LONG",
+          "impact_relation": "direct"
+        }
+      ],
+      "affected_commodities": [
+        "Crude Oil",
+        "Fertilizer",
+        "Natural Gas"
+      ],
+      "review_points": [
+        "Validate whether the event is still active before trading.",
+        "Review hedge coverage for the exposed book immediately.",
+        "Conflicting or weakly corroborated reporting requires human review."
+      ],
+      "source_citations": [
+        {
+          "name": "World Bank Group",
+          "url": "https://www.worldbank.org",
+          "source_url": "https://www.worldbank.org"
+        },
+        {
+          "name": "Reuters",
+          "url": "https://www.reuters.com",
+          "source_url": "https://www.reuters.com"
+        },
+        {
+          "name": "Seeking Alpha",
+          "url": "https://seekingalpha.com",
+          "source_url": "https://seekingalpha.com"
+        }
+      ],
+      "historical_analog": {
+        "title": "2025 Hormuz Shipping Disruption",
+        "period": "2025",
+        "impact": "+4.0% Brent in the following week",
+        "relevance_note": "Comparable shipping corridor disruption affecting seaborne crude risk premiums."
+      },
+      "review_required": false
+    },
+    {
+      "insight_id": "ins-EVT-0005",
+      "commodity": "Fertilizer",
+      "region": "Europe",
+      "headline": "Fertilizer prices projected to rise 31% on continued Middle East supply disruption",
+      "summary": "Fertilizer prices are projected to rise sharply in 2026, with a 31% increase tied to continued Middle East supply disruption in energy and fertilizer markets specifically. Affects 1 mapped portfolio positions.",
+      "direction": "downside_risk",
+      "confidence": 0.95,
+      "affected_positions": [
+        {
+          "position_id": "POS-1004",
+          "label": "POS-1004",
+          "detail": "Ammonia/Urea SHORT \u00b7 50000 mt",
+          "direction": "SHORT",
+          "impact_relation": "direct"
+        }
+      ],
+      "affected_commodities": [
+        "Fertilizer"
+      ],
+      "review_points": [
+        "Validate whether the event is still active before trading.",
+        "Review hedge coverage for the exposed book immediately."
+      ],
+      "source_citations": [
+        {
+          "name": "World Bank Group",
+          "url": "https://www.worldbank.org",
+          "source_url": "https://www.worldbank.org"
+        },
+        {
+          "name": "S&P Global Commodity Insights",
+          "url": "https://www.spglobal.com/commodityinsights",
+          "source_url": "https://www.spglobal.com/commodityinsights"
+        }
+      ],
+      "historical_analog": null,
+      "review_required": false
+    },
+    {
+      "insight_id": "ins-EVT-0011",
+      "commodity": "Agriculture",
+      "region": "Brazil / Mato Grosso",
+      "headline": "Brazilian soybean harvest forecast revised upward on favorable rainfall",
+      "summary": "Favorable rainfall across Mato Grosso has led analysts to revise the 2026 soybean harvest forecast upward by roughly 3%. Affects 6 mapped portfolio positions. Similar 2025 analog: 2025 Hormuz Shipping Disruption, which saw +4.0% Brent in the following week.",
+      "direction": "upside_risk",
+      "confidence": 0.95,
+      "affected_positions": [
+        {
+          "position_id": "POS-1001",
+          "label": "POS-1001",
+          "detail": "Brent LONG \u00b7 500000 bbl \u00b7 Middle East / Hormuz corridor",
+          "direction": "LONG",
+          "impact_relation": "direct"
+        },
+        {
+          "position_id": "POS-1004",
+          "label": "POS-1004",
+          "detail": "Ammonia/Urea SHORT \u00b7 50000 mt \u00b7 Europe",
+          "direction": "SHORT",
+          "impact_relation": "propagated"
+        },
+        {
+          "position_id": "POS-1005",
+          "label": "POS-1005",
+          "detail": "WTI SHORT \u00b7 250000 bbl \u00b7 US Gulf Coast / Cushing",
+          "direction": "SHORT",
+          "impact_relation": "direct"
+        },
+        {
+          "position_id": "POS-1006",
+          "label": "POS-1006",
+          "detail": "TTF LONG \u00b7 1500000 MMBtu \u00b7 Netherlands / EU",
+          "direction": "LONG",
+          "impact_relation": "direct"
+        },
+        {
+          "position_id": "POS-1009",
+          "label": "POS-1009",
+          "detail": "Soybeans LONG \u00b7 20000 mt \u00b7 Brazil / Mato Grosso",
+          "direction": "LONG",
+          "impact_relation": "direct"
+        },
+        {
+          "position_id": "POS-1010",
+          "label": "POS-1010",
+          "detail": "Brent LONG \u00b7 120000 bbl \u00b7 North Sea",
+          "direction": "LONG",
+          "impact_relation": "direct"
+        }
+      ],
+      "affected_commodities": [
+        "Agriculture",
+        "Crude Oil",
+        "Fertilizer",
+        "Natural Gas"
+      ],
+      "review_points": [
+        "Validate whether the event is still active before trading.",
+        "Review hedge coverage for the exposed book immediately."
+      ],
+      "source_citations": [
+        {
+          "name": "Reuters",
+          "url": "https://www.reuters.com",
+          "source_url": "https://www.reuters.com"
+        }
+      ],
+      "historical_analog": {
+        "title": "2025 Hormuz Shipping Disruption",
+        "period": "2025",
+        "impact": "+4.0% Brent in the following week",
+        "relevance_note": "Comparable shipping corridor disruption affecting seaborne crude risk premiums."
+      },
+      "review_required": false
+    },
+    {
+      "insight_id": "ins-EVT-0012",
+      "commodity": "Power",
+      "region": "US Mid-Atlantic",
+      "headline": "PJM Interconnection announces summer reliability assessment results",
+      "summary": "PJM's summer reliability assessment projects sufficient reserve margins across the footprint, with no anticipated emergency procedures required under normal weather scenarios. Affects 1 mapped portfolio positions. Similar 2025 analog: 2025 Gulf Freeze-Off Event, which saw +9.1% Henry Hub prompt-month move.",
+      "direction": "downside_risk",
+      "confidence": 0.95,
+      "affected_positions": [
+        {
+          "position_id": "POS-1008",
+          "label": "POS-1008",
+          "detail": "PJM West Hub SHORT \u00b7 30000 MWh",
+          "direction": "SHORT",
+          "impact_relation": "direct"
+        }
+      ],
+      "affected_commodities": [
+        "Power"
+      ],
+      "review_points": [
+        "Validate whether the event is still active before trading.",
+        "Review hedge coverage for the exposed book immediately."
+      ],
+      "source_citations": [
+        {
+          "name": "Reuters",
+          "url": "https://www.reuters.com",
+          "source_url": "https://www.reuters.com"
+        }
+      ],
+      "historical_analog": {
+        "title": "2025 Gulf Freeze-Off Event",
+        "period": "2025",
+        "impact": "+9.1% Henry Hub prompt-month move",
+        "relevance_note": "Weather-driven production outage with similar Gulf supply sensitivity."
+      },
+      "review_required": false
+    },
+    {
+      "insight_id": "ins-EVT-0020",
+      "commodity": "Natural Gas",
+      "region": "Netherlands / EU",
+      "headline": "TTF prices edge higher on cooler EU demand outlook for Q4 contracts",
+      "summary": "Exchange data shows TTF forward curve strengthening modestly on early indications of a colder-than-average Q4 demand outlook across northwest Europe. Affects 5 mapped portfolio positions. Similar 2025 analog: 2025 Hormuz Shipping Disruption, which saw +4.0% Brent in the following week.",
+      "direction": "upside_risk",
+      "confidence": 0.95,
+      "affected_positions": [
+        {
+          "position_id": "POS-1001",
+          "label": "POS-1001",
+          "detail": "Brent LONG \u00b7 500000 bbl \u00b7 Middle East / Hormuz corridor",
+          "direction": "LONG",
+          "impact_relation": "direct"
+        },
+        {
+          "position_id": "POS-1004",
+          "label": "POS-1004",
+          "detail": "Ammonia/Urea SHORT \u00b7 50000 mt \u00b7 Europe",
+          "direction": "SHORT",
+          "impact_relation": "propagated"
+        },
+        {
+          "position_id": "POS-1005",
+          "label": "POS-1005",
+          "detail": "WTI SHORT \u00b7 250000 bbl \u00b7 US Gulf Coast / Cushing",
+          "direction": "SHORT",
+          "impact_relation": "direct"
+        },
+        {
+          "position_id": "POS-1006",
+          "label": "POS-1006",
+          "detail": "TTF LONG \u00b7 1500000 MMBtu \u00b7 Netherlands / EU",
+          "direction": "LONG",
+          "impact_relation": "direct"
+        },
+        {
+          "position_id": "POS-1010",
+          "label": "POS-1010",
+          "detail": "Brent LONG \u00b7 120000 bbl \u00b7 North Sea",
+          "direction": "LONG",
+          "impact_relation": "direct"
+        }
+      ],
+      "affected_commodities": [
+        "Crude Oil",
+        "Fertilizer",
+        "Natural Gas"
+      ],
+      "review_points": [
+        "Validate whether the event is still active before trading.",
+        "Review hedge coverage for the exposed book immediately."
+      ],
+      "source_citations": [
+        {
+          "name": "ICE (Intercontinental Exchange) Notices",
+          "url": "https://www.ice.com",
+          "source_url": "https://www.ice.com"
+        }
+      ],
+      "historical_analog": {
+        "title": "2025 Hormuz Shipping Disruption",
+        "period": "2025",
+        "impact": "+4.0% Brent in the following week",
+        "relevance_note": "Comparable shipping corridor disruption affecting seaborne crude risk premiums."
+      },
+      "review_required": false
+    },
+    {
+      "insight_id": "ins-EVT-0019",
+      "commodity": "Crude Oil",
+      "region": "US Gulf Coast / Cushing",
+      "headline": "WTI-Brent spread narrows following early-2026 Cushing inventory build",
+      "summary": "Rising inventories at the Cushing storage hub contributed to a narrowing of the WTI-Brent spread over the second quarter. Affects 1 mapped portfolio positions. Similar 2025 analog: 2025 Rotterdam Metal Drawdown, which saw +3.2% LME Copper over four sessions.",
+      "direction": "downside_risk",
+      "confidence": 0.95,
+      "affected_positions": [
+        {
+          "position_id": "POS-1005",
+          "label": "POS-1005",
+          "detail": "WTI SHORT \u00b7 250000 bbl",
+          "direction": "SHORT",
+          "impact_relation": "direct"
+        }
+      ],
+      "affected_commodities": [
+        "Crude Oil"
+      ],
+      "review_points": [
+        "Validate whether the event is still active before trading.",
+        "Review hedge coverage for the exposed book immediately."
+      ],
+      "source_citations": [
+        {
+          "name": "U.S. Energy Information Administration (EIA)",
+          "url": "https://www.eia.gov",
+          "source_url": "https://www.eia.gov"
+        }
+      ],
+      "historical_analog": {
+        "title": "2025 Rotterdam Metal Drawdown",
+        "period": "2025",
+        "impact": "+3.2% LME Copper over four sessions",
+        "relevance_note": "Warehouse withdrawals and logistics stress created similar availability pressure."
+      },
+      "review_required": false
+    },
+    {
+      "insight_id": "ins-EVT-0010",
+      "commodity": "Natural Gas",
+      "region": "US Gulf Coast / Permian",
+      "headline": "Henry Hub spot prices retreat from January peak as freeze-off effects fade",
+      "summary": "Henry Hub spot prices have retreated approximately 18% from the January peak observed during the height of wellhead freeze-off disruptions. Affects 1 mapped portfolio positions. Similar 2025 analog: 2025 Gulf Freeze-Off Event, which saw +9.1% Henry Hub prompt-month move.",
+      "direction": "downside_risk",
+      "confidence": 0.95,
+      "affected_positions": [
+        {
+          "position_id": "POS-1002",
+          "label": "POS-1002",
+          "detail": "Henry Hub SHORT \u00b7 2000000 MMBtu",
+          "direction": "SHORT",
+          "impact_relation": "direct"
+        }
+      ],
+      "affected_commodities": [
+        "Natural Gas"
+      ],
+      "review_points": [
+        "Validate whether the event is still active before trading.",
+        "Review hedge coverage for the exposed book immediately."
+      ],
+      "source_citations": [
+        {
+          "name": "U.S. Energy Information Administration (EIA)",
+          "url": "https://www.eia.gov",
+          "source_url": "https://www.eia.gov"
+        },
+        {
+          "name": "S&P Global Commodity Insights",
+          "url": "https://www.spglobal.com/commodityinsights",
+          "source_url": "https://www.spglobal.com/commodityinsights"
+        },
+        {
+          "name": "Financial Content / MarketMinute",
+          "url": "https://www.financialcontent.com",
+          "source_url": "https://www.financialcontent.com"
+        },
+        {
+          "name": "Financial Content / MarketMinute",
+          "url": "https://www.financialcontent.com",
+          "source_url": "https://www.financialcontent.com"
+        }
+      ],
+      "historical_analog": {
+        "title": "2025 Gulf Freeze-Off Event",
+        "period": "2025",
+        "impact": "+9.1% Henry Hub prompt-month move",
+        "relevance_note": "Weather-driven production outage with similar Gulf supply sensitivity."
+      },
+      "review_required": false
+    },
+    {
+      "insight_id": "ins-EVT-0003",
+      "commodity": "Base Metals",
+      "region": "Rotterdam / EU warehouses",
+      "headline": "Gulf smelter constraints drive LME warehouse withdrawals above 150,000 tonnes",
+      "summary": "Supply from Gulf region smelters has been constrained amid wider regional disruption, and more than 150,000 tonnes of metal previously registered on the London Metal Exchange have been withdrawn from warehouses. Affects 7 mapped portfolio positions. Similar 2025 analog: 2025 Hormuz Shipping Disruption, which saw +4.0% Brent in the following week.",
+      "direction": "upside_risk",
+      "confidence": 0.75,
+      "affected_positions": [
+        {
+          "position_id": "POS-1001",
+          "label": "POS-1001",
+          "detail": "Brent LONG \u00b7 500000 bbl \u00b7 Middle East / Hormuz corridor",
+          "direction": "LONG",
+          "impact_relation": "direct"
+        },
+        {
+          "position_id": "POS-1003",
+          "label": "POS-1003",
+          "detail": "LME Copper LONG \u00b7 10000 mt \u00b7 Rotterdam / EU warehouses",
+          "direction": "LONG",
+          "impact_relation": "direct"
+        },
+        {
+          "position_id": "POS-1004",
+          "label": "POS-1004",
+          "detail": "Ammonia/Urea SHORT \u00b7 50000 mt \u00b7 Europe",
+          "direction": "SHORT",
+          "impact_relation": "propagated"
+        },
+        {
+          "position_id": "POS-1005",
+          "label": "POS-1005",
+          "detail": "WTI SHORT \u00b7 250000 bbl \u00b7 US Gulf Coast / Cushing",
+          "direction": "SHORT",
+          "impact_relation": "direct"
+        },
+        {
+          "position_id": "POS-1006",
+          "label": "POS-1006",
+          "detail": "TTF LONG \u00b7 1500000 MMBtu \u00b7 Netherlands / EU",
+          "direction": "LONG",
+          "impact_relation": "direct"
+        },
+        {
+          "position_id": "POS-1007",
+          "label": "POS-1007",
+          "detail": "LME Aluminium LONG \u00b7 8000 mt \u00b7 Asia-Pacific / Shanghai",
+          "direction": "LONG",
+          "impact_relation": "direct"
+        },
+        {
+          "position_id": "POS-1010",
+          "label": "POS-1010",
+          "detail": "Brent LONG \u00b7 120000 bbl \u00b7 North Sea",
+          "direction": "LONG",
+          "impact_relation": "direct"
+        }
+      ],
+      "affected_commodities": [
+        "Base Metals",
+        "Crude Oil",
+        "Fertilizer",
+        "Natural Gas"
+      ],
+      "review_points": [
+        "Validate whether the event is still active before trading.",
+        "Review hedge coverage for the exposed book immediately."
+      ],
+      "source_citations": [
+        {
+          "name": "World Economic Forum",
+          "url": "https://www.weforum.org",
+          "source_url": "https://www.weforum.org"
+        },
+        {
+          "name": "ING Commodities Desk",
+          "url": "https://think.ing.com",
+          "source_url": "https://think.ing.com"
+        }
+      ],
+      "historical_analog": {
+        "title": "2025 Hormuz Shipping Disruption",
+        "period": "2025",
+        "impact": "+4.0% Brent in the following week",
+        "relevance_note": "Comparable shipping corridor disruption affecting seaborne crude risk premiums."
+      },
+      "review_required": false
+    }
+  ],
+  "workflow_trace": [
+    {
+      "key": "portfolio_analysis",
+      "label": "Portfolio Analysis",
+      "status": "completed",
+      "execution_ms": 0,
+      "entities_found": [
+        "Agriculture",
+        "Base Metals",
+        "Crude Oil",
+        "Fertilizer",
+        "Natural Gas",
+        "Power",
+        "Asia-Pacific / Shanghai",
+        "Brazil / Mato Grosso",
+        "Europe",
+        "Middle East / Hormuz corridor"
+      ],
+      "reasoning": "Loaded CTRM portfolio positions and ranked exposure concentrations to drive the rest of the pipeline.",
+      "confidence_progression": 0.1
+    },
+    {
+      "key": "watchlist_generation",
+      "label": "Watchlist Generation",
+      "status": "completed",
+      "execution_ms": 0,
+      "entities_found": [
+        "Crude Oil \u00b7 Middle East / Hormuz corridor",
+        "Natural Gas \u00b7 US Gulf Coast / Permian",
+        "Base Metals \u00b7 Rotterdam / EU warehouses",
+        "Fertilizer \u00b7 Europe",
+        "Crude Oil \u00b7 US Gulf Coast / Cushing",
+        "Natural Gas \u00b7 Netherlands / EU"
+      ],
+      "reasoning": "Collapsed portfolio exposure into a portfolio-first watchlist keyed by commodity, contract, and geography.",
+      "confidence_progression": 0.2
+    },
+    {
+      "key": "news_retrieval",
+      "label": "News Retrieval",
+      "status": "completed",
+      "execution_ms": 17992,
+      "entities_found": [
+        "World Bank Group",
+        "Reuters",
+        "World Bank Group",
+        "Reuters",
+        "Reuters",
+        "CryptoCommodityTips.blog",
+        "Seeking Alpha",
+        "ICE (Intercontinental Exchange) Notices"
+      ],
+      "reasoning": "Queried live market news when available and merged in deterministic demo corpus coverage to keep the hackathon flow stable.",
+      "confidence_progression": 0.3
+    },
+    {
+      "key": "source_verification",
+      "label": "Source Verification",
+      "status": "warning",
+      "execution_ms": 3,
+      "entities_found": [
+        "World Bank Group",
+        "Reuters",
+        "World Bank Group",
+        "Reuters",
+        "Reuters",
+        "Seeking Alpha",
+        "ICE (Intercontinental Exchange) Notices",
+        "World Economic Forum"
+      ],
+      "reasoning": "Applied the tiered trust registry, auto-rejected unlisted sources, and kept explainable acceptance or rejection reasons.",
+      "confidence_progression": 0.45
+    },
+    {
+      "key": "event_extraction",
+      "label": "Event Extraction",
+      "status": "completed",
+      "execution_ms": 0,
+      "entities_found": [
+        "GEOPOLITICAL_SUPPLY_DISRUPTION",
+        "GEOPOLITICAL_SUPPLY_DISRUPTION",
+        "SUPPLY_DEMAND",
+        "GEOPOLITICAL_SUPPLY_DISRUPTION",
+        "WEATHER_SUPPLY_DISRUPTION",
+        "GEOPOLITICAL_SUPPLY_DISRUPTION",
+        "GEOPOLITICAL_SUPPLY_DISRUPTION",
+        "GEOPOLITICAL_SUPPLY_DISRUPTION"
+      ],
+      "reasoning": "Converted trusted articles into structured market events with commodity, geography, urgency, and confidence.",
+      "confidence_progression": 0.58
+    },
+    {
+      "key": "portfolio_matching",
+      "label": "Portfolio Matching",
+      "status": "completed",
+      "execution_ms": 1,
+      "entities_found": [
+        "POS-1001",
+        "POS-1001",
+        "POS-1004",
+        "POS-1001",
+        "POS-1008",
+        "POS-1001",
+        "POS-1001",
+        "POS-1001"
+      ],
+      "reasoning": "Mapped extracted events back onto concrete portfolio positions, including second-order propagation paths where relevant.",
+      "confidence_progression": 0.74
+    },
+    {
+      "key": "insight_generation",
+      "label": "Insight Generation",
+      "status": "completed",
+      "execution_ms": 0,
+      "entities_found": [
+        "Strait of Hormuz disruption drives largest oil supply shock on record",
+        "Fertilizer prices projected to rise 31% on continued Middle East supply disruption",
+        "Brazilian soybean harvest forecast revised upward on favorable rainfall",
+        "PJM Interconnection announces summer reliability assessment results",
+        "TTF prices edge higher on cooler EU demand outlook for Q4 contracts",
+        "WTI-Brent spread narrows following early-2026 Cushing inventory build"
+      ],
+      "reasoning": "Generated trader-ready summaries with direction, confidence, review points, citations, and prior-year analog context.",
+      "confidence_progression": 0.88
+    },
+    {
+      "key": "report_generation",
+      "label": "Report Generation",
+      "status": "completed",
+      "execution_ms": 0,
+      "entities_found": [
+        "Strait of Hormuz disruption drives largest oil supply shock on record",
+        "Fertilizer prices projected to rise 31% on continued Middle East supply disruption",
+        "Brazilian soybean harvest forecast revised upward on favorable rainfall",
+        "PJM Interconnection announces summer reliability assessment results",
+        "TTF prices edge higher on cooler EU demand outlook for Q4 contracts",
+        "WTI-Brent spread narrows following early-2026 Cushing inventory build"
+      ],
+      "reasoning": "Assembled the dashboard-ready report payload, brief cards, workflow trace, and explainability artifacts.",
+      "confidence_progression": 0.92
+    }
+  ],
+  "report": {
+    "summary": "8 intelligence items generated across 9 watchlist entries.",
+    "direction_breakdown": {
+      "upside_risk": 4,
+      "downside_risk": 4
+    },
+    "review_required_count": 0,
+    "rejected_source_count": 2,
+    "watchlist_count": 9,
+    "affected_position_count": 10,
+    "explainability": {
+      "steps": [
+        "Portfolio -> Watchlist -> News -> Verification -> Extraction -> Matching -> Insight -> Report"
+      ],
+      "why_it_matters": "Every brief item keeps direct links to the source article and the portfolio positions it affects."
+    }
+  }
+}

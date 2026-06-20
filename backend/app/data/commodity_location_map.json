@@ -1,0 +1,28 @@
+{
+  "_description": "Reference table mapping tradeable contracts to physical hubs/regions, and named real-world entities (straits, basins, storm regions) to those same contracts. Used bidirectionally: Layer 0 uses contract->geography; Layer 4 uses entity->contract.",
+  "contract_geography_map": [
+    { "hub_code": "ICE-BRENT", "commodity": "Crude Oil", "contract": "Brent", "primary_geography": "North Sea / Middle East-linked seaborne", "linked_regions": ["North Sea", "Middle East / Hormuz corridor", "Mediterranean"] },
+    { "hub_code": "NYMEX-WTI", "commodity": "Crude Oil", "contract": "WTI", "primary_geography": "US Gulf Coast / Cushing", "linked_regions": ["Cushing OK", "US Gulf Coast", "Permian Basin"] },
+    { "hub_code": "NYMEX-NG", "commodity": "Natural Gas", "contract": "Henry Hub", "primary_geography": "US Gulf Coast / Permian", "linked_regions": ["Louisiana", "Permian Basin", "US Gulf Coast"] },
+    { "hub_code": "ICE-TTF", "commodity": "Natural Gas", "contract": "TTF", "primary_geography": "Netherlands / EU", "linked_regions": ["Netherlands", "EU", "Northwest Europe"] },
+    { "hub_code": "LME-CU", "commodity": "Base Metals", "contract": "LME Copper", "primary_geography": "Rotterdam / EU warehouses", "linked_regions": ["Rotterdam", "EU warehouses", "Gulf region smelters"] },
+    { "hub_code": "LME-AL", "commodity": "Base Metals", "contract": "LME Aluminium", "primary_geography": "Asia-Pacific / Shanghai", "linked_regions": ["Shanghai", "Asia-Pacific", "Gulf region smelters"] },
+    { "hub_code": "OTC-NH3-EU", "commodity": "Fertilizer", "contract": "Ammonia/Urea", "primary_geography": "Europe", "linked_regions": ["Europe", "Baltic", "Black Sea"] },
+    { "hub_code": "PJM-WEST", "commodity": "Power", "contract": "PJM West Hub", "primary_geography": "US Mid-Atlantic", "linked_regions": ["US Mid-Atlantic", "PJM Interconnection footprint"] },
+    { "hub_code": "CBOT-ZS", "commodity": "Agriculture", "contract": "Soybeans", "primary_geography": "Brazil / Mato Grosso", "linked_regions": ["Brazil", "Mato Grosso", "US Midwest"] }
+  ],
+  "entity_to_contract_resolution": [
+    { "named_entity": "Strait of Hormuz", "resolves_to_contracts": ["ICE-BRENT", "NYMEX-WTI", "ICE-TTF"], "resolution_basis": "~35% of global seaborne crude transits this corridor; LNG/gas spillover via shipping risk premium" },
+    { "named_entity": "Winter Storm Fern", "resolves_to_contracts": ["NYMEX-NG"], "resolution_basis": "Direct wellhead freeze-off in Gulf Coast/Permian production basin" },
+    { "named_entity": "Gulf region smelters", "resolves_to_contracts": ["LME-CU", "LME-AL"], "resolution_basis": "Primary non-ferrous metal export/smelting capacity tied to Gulf energy supply" },
+    { "named_entity": "Rotterdam warehouses", "resolves_to_contracts": ["LME-CU"], "resolution_basis": "Largest LME-registered copper warehouse hub in EU" },
+    { "named_entity": "Ammonia feedstock costs", "resolves_to_contracts": ["OTC-NH3-EU"], "resolution_basis": "Natural gas is primary input cost for ammonia production; propagates from NYMEX-NG / ICE-TTF events" },
+    { "named_entity": "PJM Interconnection", "resolves_to_contracts": ["PJM-WEST"], "resolution_basis": "Direct regional power grid match" },
+    { "named_entity": "Mato Grosso", "resolves_to_contracts": ["CBOT-ZS"], "resolution_basis": "Direct soybean growing-region match" }
+  ],
+  "supply_chain_propagation_links": [
+    { "upstream_contract": "NYMEX-NG", "downstream_contract": "OTC-NH3-EU", "mechanism": "Natural gas price shock -> ammonia production cost -> fertilizer price", "propagation_confidence_discount": 0.15 },
+    { "upstream_contract": "ICE-BRENT", "downstream_contract": "OTC-NH3-EU", "mechanism": "Crude/energy complex shock -> broader petrochemical/feedstock cost inflation", "propagation_confidence_discount": 0.20 },
+    { "upstream_contract": "NYMEX-NG", "downstream_contract": "PJM-WEST", "mechanism": "Gas is marginal price-setter for PJM power generation", "propagation_confidence_discount": 0.10 }
+  ]
+}

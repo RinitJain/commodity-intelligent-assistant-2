@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Commodity Intelligence Hybrid Flow Explorer</title>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/@babel/standalone@7/babel.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body,#root{height:100%;width:100%;overflow:hidden;}
+body{background:#070b14;color:#e6edf6;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
+@keyframes nodeIn{from{opacity:0;transform:translate(-50%,-50%) scale(.5)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes edgeIn{from{opacity:0}to{opacity:1}}
+@keyframes panelIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes energy{to{stroke-dashoffset:-36}}
+@keyframes pulseRing{0%,100%{box-shadow:0 0 0 0 rgba(251,191,36,.35)}50%{box-shadow:0 0 0 10px rgba(251,191,36,0)}}
+@keyframes urgentPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.4)}50%{box-shadow:0 0 0 14px rgba(239,68,68,0)}}
+.cif-scroll::-webkit-scrollbar{width:7px}.cif-scroll::-webkit-scrollbar-thumb{background:#1b2940;border-radius:8px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useMemo,useCallback}=React;
+
+/* ===================================================================
+   CONSTANTS & COLORS  (matching the previous demo exactly)
+   =================================================================== */
+const VW=1100,VH=820;
+const C={
+  bg:"#070b14",panel:"#0c1422",panel2:"#101c30",card:"#0e1828",
+  line:"#1b2940",text:"#e6edf6",sub:"#93a4bd",faint:"#5d6e8a",
+  portfolio:"#22d3ee",event:"#fbbf24",entity:"#2dd4bf",
+  commodity:"#fb923c",supply:"#f59e0b",reasoning:"#a78bfa",
+  evidence:"#34d399",match:"#38bdf8",up:"#4ade80",
+  danger:"#ef4444",push:"#f43f5e",urgent:"#ff6b6b",
+};
+const FAM={portfolio:C.portfolio,event:C.event,entity:C.entity,commodity:C.commodity,supply:C.supply,reasoning:C.reasoning,evidence:C.evidence,push:C.push,danger:C.danger,urgent:C.urgent,interest:C.entity,source:C.evidence,filter:"#818cf8",trader:C.portfolio};
+
+/* ===================================================================
+   SIMPLE SVG ICONS (self-contained, no library needed)
+   =================================================================== */
+function Ico({d,sz=16,sw=2,col="currentColor"}){return <svg width={sz} height={sz} viewBox="0 0 24 24" fill="none" stroke={col} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round"><path d={d}/></svg>}
+const I={
+  briefcase:(p)=><Ico d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2zM16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2" {...p}/>,
+  trending:(p)=><Ico d="M23 6l-9.5 9.5-5-5L1 18" {...p}/>,
+  globe:(p)=><Ico d="M12 2a10 10 0 100 20 10 10 0 000-20zM2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10A15.3 15.3 0 0112 2z" {...p}/>,
+  cloud:(p)=><Ico d="M18 10h-1.26A8 8 0 109 20h9a5 5 0 000-10z" {...p}/>,
+  factory:(p)=><Ico d="M2 20h20M6 20V10l4 4V10l4 4V4h4v16" {...p}/>,
+  droplet:(p)=><Ico d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z" {...p}/>,
+  news:(p)=><Ico d="M4 4h16v16H4zM4 8h16M8 4v4" {...p}/>,
+  satellite:(p)=><Ico d="M13 7L9 3 5 7l4 4M7 13l-4 4 4 4 4-4M21 13l-4-4-4 4 4 4M13 17l4 4 4-4-4-4" {...p}/>,
+  zap:(p)=><Ico d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" {...p}/>,
+  alert:(p)=><Ico d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01" {...p}/>,
+  search:(p)=><Ico d="M11 19a8 8 0 100-16 8 8 0 000 16zM21 21l-4.35-4.35" {...p}/>,
+  filter:(p)=><Ico d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z" {...p}/>,
+  rss:(p)=><Ico d="M4 11a9 9 0 019 9M4 4a16 16 0 0116 16M5 19a1 1 0 100-2 1 1 0 000 2z" {...p}/>,
+  clock:(p)=><Ico d="M12 2a10 10 0 100 20 10 10 0 000-20zM12 6v6l4 2" {...p}/>,
+  bar:(p)=><Ico d="M18 20V10M12 20V4M6 20v-6" {...p}/>,
+  users:(p)=><Ico d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 7a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" {...p}/>,
+  bell:(p)=><Ico d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0" {...p}/>,
+  shield:(p)=><Ico d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" {...p}/>,
+  check:(p)=><Ico d="M20 6L9 17l-5-5" {...p}/>,
+  arrow:(p)=><Ico d="M7 17L17 7M7 7h10v10" {...p}/>,
+  play:(p)=><Ico d="M5 3l14 9-14 9V3z" {...p}/>,
+  pause:(p)=><Ico d="M6 4h4v16H6zM14 4h4v16h-4z" {...p}/>,
+  left:(p)=><Ico d="M15 18l-6-6 6-6" {...p}/>,
+  right:(p)=><Ico d="M9 18l6-6-6-6" {...p}/>,
+  reset:(p)=><Ico d="M1 4v6h6M23 20v-6h-6M20.49 9A9 9 0 005.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 013.51 15" {...p}/>,
+  radar:(p)=><Ico d="M12 2a10 10 0 100 20 10 10 0 000-20zM12 2v10l7.07 7.07" {...p}/>,
+  git:(p)=><Ico d="M6 3v12M18 9a3 3 0 100-6 3 3 0 000 6zM6 21a3 3 0 100-6 3 3 0 000 6zM18 9a9 9 0 01-9 9" {...p}/>,
+  layers:(p)=><Ico d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" {...p}/>,
+  target:(p)=><Ico d="M12 2a10 10 0 100 20 10 10 0 000-20zM12 6a6 6 0 100 12 6 6 0 000-12zM12 10a2 2 0 100 4 2 2 0 000-4z" {...p}/>,
+};
+
+/* ===================================================================
+   PULL MODE DATA
+   =================================================================== */
+const PULL_NODES=[
+  {id:"p_trader",label:"Trader: John",sub:"portfolio manager",stage:0,x:550,y:72,w:178,h:64,family:"portfolio",icon:"briefcase",big:true},
+  {id:"p_brent",label:"Long Brent",sub:"+2,400 lots",stage:0,x:800,y:130,w:160,h:54,family:"portfolio",icon:"trending"},
+  {id:"p_wti",label:"Long WTI",sub:"+1,800 lots",stage:0,x:800,y:246,w:160,h:54,family:"portfolio",icon:"trending"},
+  {id:"p_gulf",label:"Gulf of Mexico",sub:"region watch",stage:0,x:300,y:130,w:168,h:54,family:"portfolio",icon:"globe"},
+  {id:"p_nsea",label:"North Sea",sub:"region watch",stage:0,x:300,y:246,w:160,h:54,family:"portfolio",icon:"globe"},
+
+  {id:"i_crude",label:"Crude Oil",sub:"commodity",stage:1,x:440,y:368,w:148,h:52,family:"commodity",icon:"droplet"},
+  {id:"i_weather",label:"Weather",sub:"interest",stage:1,x:196,y:378,w:138,h:50,family:"interest",icon:"cloud"},
+  {id:"i_opec",label:"OPEC",sub:"interest",stage:1,x:620,y:414,w:128,h:50,family:"interest",icon:"users"},
+  {id:"i_refinery",label:"Refineries",sub:"interest",stage:1,x:740,y:368,w:148,h:50,family:"interest",icon:"factory"},
+  {id:"i_shipping",label:"Shipping",sub:"interest",stage:1,x:930,y:378,w:138,h:50,family:"interest",icon:"layers"},
+  {id:"i_supply",label:"Supply Chain",sub:"interest",stage:1,x:550,y:312,w:158,h:50,family:"supply",icon:"git"},
+
+  {id:"n_global",label:"Global News",sub:"2,500 articles",stage:2,x:114,y:520,w:162,h:60,family:"event",icon:"news",big:true},
+  {id:"n_filtered",label:"Filtered",sub:"8 relevant",stage:2,x:330,y:530,w:140,h:54,family:"filter",icon:"filter"},
+  {id:"n_reuters",label:"Reuters",sub:"newswire",stage:2,x:530,y:530,w:130,h:50,family:"source",icon:"rss"},
+  {id:"n_bloom",label:"Bloomberg",sub:"terminal",stage:2,x:710,y:530,w:148,h:50,family:"source",icon:"bar"},
+  {id:"n_noaa",label:"NOAA",sub:"weather alert",stage:2,x:904,y:530,w:130,h:50,family:"source",icon:"satellite"},
+
+  {id:"e_storm",label:"Storm",sub:"weather event",stage:3,x:336,y:650,w:140,h:52,family:"event",icon:"cloud"},
+  {id:"e_outage",label:"Refinery Outage",sub:"infrastructure",stage:3,x:556,y:650,w:168,h:52,family:"event",icon:"alert"},
+  {id:"e_opec",label:"OPEC Cut",sub:"policy event",stage:3,x:780,y:650,w:148,h:52,family:"event",icon:"users"},
+
+  {id:"h_ida",label:"Hurricane Ida 2025",sub:"Brent +$8 in 5d",stage:5,x:296,y:770,w:184,h:52,family:"evidence",icon:"clock"},
+  {id:"h_opec25",label:"OPEC Cut 2025",sub:"WTI +$5 in 3d",stage:5,x:720,y:770,w:172,h:52,family:"evidence",icon:"clock"},
+];
+
+const PULL_EDGES=[
+  {id:"pe1",s:"p_trader",t:"p_brent",type:"portfolio",stage:0},
+  {id:"pe2",s:"p_trader",t:"p_wti",type:"portfolio",stage:0},
+  {id:"pe3",s:"p_trader",t:"p_gulf",type:"portfolio",stage:0},
+  {id:"pe4",s:"p_trader",t:"p_nsea",type:"portfolio",stage:0},
+
+  {id:"pe5",s:"p_brent",t:"i_crude",type:"interest",stage:1},
+  {id:"pe6",s:"p_wti",t:"i_crude",type:"interest",stage:1},
+  {id:"pe7",s:"p_gulf",t:"i_weather",type:"interest",stage:1},
+  {id:"pe8",s:"p_nsea",t:"i_shipping",type:"interest",stage:1},
+  {id:"pe9",s:"i_crude",t:"i_opec",type:"interest",stage:1},
+  {id:"pe10",s:"i_crude",t:"i_refinery",type:"interest",stage:1},
+  {id:"pe11",s:"i_crude",t:"i_supply",type:"interest",stage:1},
+
+  {id:"pe12",s:"n_global",t:"n_filtered",type:"filter",stage:2},
+  {id:"pe13",s:"n_filtered",t:"n_reuters",type:"source",stage:2},
+  {id:"pe14",s:"n_filtered",t:"n_bloom",type:"source",stage:2},
+  {id:"pe15",s:"n_filtered",t:"n_noaa",type:"source",stage:2},
+
+  {id:"pe16",s:"n_reuters",t:"e_storm",type:"extract",stage:3},
+  {id:"pe17",s:"n_bloom",t:"e_outage",type:"extract",stage:3},
+  {id:"pe18",s:"n_noaa",t:"e_opec",type:"extract",stage:3},
+
+  {id:"pe19",s:"e_storm",t:"i_refinery",type:"traverse",stage:4},
+  {id:"pe20",s:"i_refinery",t:"i_crude",type:"traverse",stage:4},
+  {id:"pe21",s:"e_opec",t:"i_opec",type:"traverse",stage:4},
+  {id:"pe22",s:"e_outage",t:"i_supply",type:"traverse",stage:4},
+
+  {id:"pe23",s:"e_storm",t:"h_ida",type:"evidence",stage:5},
+  {id:"pe24",s:"e_opec",t:"h_opec25",type:"evidence",stage:5},
+
+  {id:"pe25",s:"i_crude",t:"p_brent",type:"match",stage:6},
+  {id:"pe26",s:"i_crude",t:"p_wti",type:"match",stage:6},
+];
+
+const PULL_STAGES=[
+  {phase:"Portfolio",title:"Trader Portfolio",body:"The pull pipeline starts from what the trader already holds. John's book carries two long crude positions across Gulf of Mexico and North Sea regions. This is the demand signal — every downstream step is shaped by this exposure.",
+   reasoning:["Loaded John's active positions from the trading book","Identified 2 regional watches: Gulf of Mexico, North Sea","Portfolio defines the scope of all downstream intelligence"],
+   facts:[{k:"Trader",v:"John"},{k:"Positions",v:"Long Brent (+2,400), Long WTI (+1,800)"},{k:"Regions",v:"Gulf of Mexico, North Sea"}]},
+
+  {phase:"Interests",title:"Interest Graph Generation",body:"From the portfolio, the engine expands a targeted interest graph. Because John holds crude positions in Gulf and North Sea regions, the system monitors crude oil, weather, OPEC policy, refineries, shipping, and supply chain — not the entire commodity universe.",
+   reasoning:["Crude positions → monitor crude oil, OPEC, refineries","Gulf region → weather patterns","North Sea region → shipping logistics","Generated 6 interest nodes from 4 portfolio nodes"],
+   facts:[{k:"Interests generated",v:"6 topics"},{k:"Strategy",v:"Portfolio-driven expansion"},{k:"Coverage",v:"Crude Oil · Weather · OPEC · Refineries · Shipping · Supply Chain"}],
+   highlight:"This is why pull scales: 6 targeted interests instead of monitoring everything."},
+
+  {phase:"Retrieval",title:"Targeted News Retrieval",body:"The interest graph acts as a precision filter against the global news firehose. Out of 2,500 articles in the current cycle, only 8 pass through — the ones that intersect John's interest graph. Sources include Reuters, Bloomberg, and NOAA.",
+   reasoning:["Scanned 2,500 articles against 6 interest topics","Matched 8 articles (0.32% of total flow)","Routed to 3 authoritative sources","99.68% of noise eliminated before any NLP runs"],
+   facts:[{k:"Global articles",v:"2,500"},{k:"After filtering",v:"8 relevant"},{k:"Reduction",v:"99.68% noise eliminated"},{k:"Sources",v:"Reuters · Bloomberg · NOAA"}],
+   highlight:"Traditional systems process all 2,500 articles. This processes 8."},
+
+  {phase:"Events",title:"Event Extraction",body:"NLP runs only on the 8 filtered articles — not the full feed. Three structured events emerge: a tropical storm, a refinery outage, and an OPEC production cut. Each is typed and ready for knowledge graph enrichment.",
+   reasoning:["Extracted 3 events from 8 articles","Storm: weather event in Gulf region","Refinery Outage: infrastructure disruption","OPEC Cut: policy-driven supply constraint"],
+   facts:[{k:"Events extracted",v:"3"},{k:"Types",v:"Weather · Infrastructure · Policy"},{k:"NLP cost",v:"~0.3% of processing all news"}]},
+
+  {phase:"Knowledge Graph",title:"Knowledge Graph Enrichment",body:"Events are wired into the existing commodity knowledge graph. Storm threatens refineries which process crude oil. The OPEC cut constrains supply which feeds crude oil. Two independent causal chains converge on the same commodity.",
+   reasoning:["Storm → Refinery → Crude Oil (physical disruption path)","OPEC Cut → Oil Supply → Crude Oil (policy path)","Refinery Outage → Supply Chain → Crude Oil (logistics path)","Three independent paths reinforce the signal"],
+   facts:[{k:"Causal chains",v:"3 converging on Crude Oil"},{k:"New edges",v:"4"},{k:"Convergence",v:"All roads lead to Crude Oil"}]},
+
+  {phase:"History",title:"Historical Analog Engine",body:"Each event is matched against historical analogs. Hurricane Ida (2025) moved Brent +$8 in 5 days. A similar OPEC cut in 2025 lifted WTI +$5 in 3 days. These analogs ground the forward-looking estimate in real market behavior.",
+   reasoning:["Storm matched to Hurricane Ida 2025 (Brent +$8 / 5d)","OPEC Cut matched to 2025 cut (WTI +$5 / 3d)","Analog similarity scores computed","Historical context anchors the confidence estimate"],
+   facts:[{k:"Hurricane Ida 2025",v:"Brent +$8 in 5 days"},{k:"OPEC Cut 2025",v:"WTI +$5 in 3 days"},{k:"Analog matches",v:"2 high-confidence"}]},
+
+  {phase:"Impact",title:"Portfolio Impact Analysis",body:"The knowledge graph traversal now completes the circuit: events → commodities → portfolio positions. Crude Oil connects directly to both Long Brent and Long WTI. These positions light up — the trader has live exposure to the events.",
+   reasoning:["Crude Oil → Long Brent (direct hit, primary)","Crude Oil → Long WTI (direct hit, secondary)","Both positions carry upside risk from supply disruption","Impact score: +0.82 weighted across chains"],
+   facts:[{k:"Affected positions",v:"Long Brent, Long WTI"},{k:"Direction",v:"Bullish (supply constrained)"},{k:"Impact score",v:"+0.82"},{k:"Unaffected",v:"No other book positions"}]},
+
+  {phase:"Insight",title:"Trader Insight Generated",body:"The complete reasoning chain collapses into a single actionable brief for John. Every claim traces back through the graph to a source. The system recommends human review before any sizing or hedging decision.",
+   reasoning:[],facts:[],brief:true},
+];
+
+const PULL_CONFIDENCE=[0,.08,.28,.42,.56,.7,.82,.88];
+const PULL_HIGHLIGHTS=[
+  ["p_trader","p_brent","p_wti","p_gulf","p_nsea"],
+  ["i_crude","i_weather","i_opec","i_refinery","i_shipping","i_supply"],
+  ["n_global","n_filtered","n_reuters","n_bloom","n_noaa"],
+  ["e_storm","e_outage","e_opec"],
+  ["e_storm","i_refinery","i_crude","e_opec","i_opec","e_outage","i_supply"],
+  ["h_ida","h_opec25","e_storm","e_opec"],
+  ["i_crude","p_brent","p_wti"],
+  ["p_brent","p_wti"],
+];
+
+/* ===================================================================
+   PUSH MODE DATA
+   =================================================================== */
+const PUSH_NODES=[
+  {id:"x_event",label:"Middle East Conflict",sub:"breaking · geopolitical escalation",stage:0,x:550,y:80,w:240,h:72,family:"danger",icon:"alert",big:true},
+
+  {id:"x_sev",label:"Severity: Critical",sub:"above threshold",stage:1,x:300,y:218,w:172,h:54,family:"danger",icon:"shield"},
+  {id:"x_com",label:"Crude Oil",sub:"primary commodity",stage:1,x:550,y:218,w:152,h:54,family:"commodity",icon:"droplet"},
+  {id:"x_reg",label:"Middle East",sub:"region",stage:1,x:800,y:218,w:152,h:54,family:"event",icon:"globe"},
+
+  {id:"x_urgent",label:"PUSH TRIGGERED",sub:"immediate distribution",stage:2,x:550,y:342,w:210,h:64,family:"urgent",icon:"zap",big:true},
+
+  {id:"x_conflict",label:"Conflict",sub:"cause",stage:3,x:200,y:475,w:140,h:52,family:"danger",icon:"alert"},
+  {id:"x_risk",label:"Supply Risk",sub:"inference",stage:3,x:420,y:475,w:148,h:52,family:"reasoning",icon:"alert"},
+  {id:"x_crude",label:"Crude Oil",sub:"commodity",stage:3,x:640,y:475,w:148,h:52,family:"commodity",icon:"droplet"},
+  {id:"x_brent",label:"Brent",sub:"benchmark",stage:3,x:870,y:475,w:130,h:52,family:"supply",icon:"bar"},
+
+  {id:"x_john",label:"John",sub:"Long Brent · impacted",stage:4,x:240,y:600,w:148,h:54,family:"trader",icon:"briefcase"},
+  {id:"x_sarah",label:"Sarah",sub:"Long WTI · impacted",stage:4,x:550,y:600,w:148,h:54,family:"trader",icon:"briefcase"},
+  {id:"x_michael",label:"Michael",sub:"Short Gas · not impacted",stage:4,x:860,y:600,w:170,h:54,family:"trader",icon:"briefcase"},
+
+  {id:"x_alert",label:"Push Alerts Sent",sub:"3 traders notified",stage:5,x:550,y:720,w:190,h:58,family:"push",icon:"bell",big:true},
+
+  {id:"x_hist1",label:"Gulf War Analog",sub:"Brent +$12 in 7d",stage:6,x:310,y:780,w:176,h:50,family:"evidence",icon:"clock"},
+  {id:"x_hist2",label:"Iran Tensions 2024",sub:"Brent +$6 in 4d",stage:6,x:790,y:780,w:186,h:50,family:"evidence",icon:"clock"},
+];
+
+const PUSH_EDGES=[
+  {id:"xe1",s:"x_event",t:"x_sev",type:"extract",stage:1},
+  {id:"xe2",s:"x_event",t:"x_com",type:"extract",stage:1},
+  {id:"xe3",s:"x_event",t:"x_reg",type:"extract",stage:1},
+
+  {id:"xe4",s:"x_sev",t:"x_urgent",type:"flow",stage:2},
+
+  {id:"xe5",s:"x_reg",t:"x_conflict",type:"traverse",stage:3},
+  {id:"xe6",s:"x_conflict",t:"x_risk",type:"flow",stage:3},
+  {id:"xe7",s:"x_risk",t:"x_crude",type:"flow",stage:3},
+  {id:"xe8",s:"x_crude",t:"x_brent",type:"flow",stage:3},
+
+  {id:"xe9",s:"x_brent",t:"x_john",type:"match",stage:4},
+  {id:"xe10",s:"x_crude",t:"x_sarah",type:"match",stage:4},
+  {id:"xe11",s:"x_crude",t:"x_michael",type:"portfolio",stage:4},
+
+  {id:"xe12",s:"x_urgent",t:"x_alert",type:"flow",stage:5},
+  {id:"xe13",s:"x_alert",t:"x_john",type:"flow",stage:5},
+  {id:"xe14",s:"x_alert",t:"x_sarah",type:"flow",stage:5},
+
+  {id:"xe15",s:"x_conflict",t:"x_hist1",type:"evidence",stage:6},
+  {id:"xe16",s:"x_event",t:"x_hist2",type:"evidence",stage:6},
+];
+
+const PUSH_STAGES=[
+  {phase:"Breaking",title:"Critical Event Detected",body:"A high-severity geopolitical event enters the system from the global feed. Unlike the pull path, this event does not wait for a portfolio's interest graph to pick it up — it is classified immediately for potential push distribution.",
+   reasoning:["Breaking event captured from global feed","Event type: geopolitical conflict escalation","Region: Middle East — a critical oil-producing zone","Queued for severity classification"],
+   facts:[{k:"Event",v:"Middle East Conflict Escalation"},{k:"Source",v:"Global event feed"},{k:"Path",v:"Push (not pull)"}]},
+
+  {phase:"Classify",title:"Event Classification",body:"The classifier assigns severity, maps the event to a commodity, and tags the geographic region. A critical severity tag in a major oil-producing region means this event qualifies for the push path.",
+   reasoning:["Severity: CRITICAL (above push threshold)","Primary commodity: Crude Oil","Region: Middle East (major oil exporter)","All three dimensions flag high urgency"],
+   facts:[{k:"Severity",v:"Critical"},{k:"Commodity",v:"Crude Oil"},{k:"Region",v:"Middle East"},{k:"Classification",v:"3-axis match"}]},
+
+  {phase:"Urgency",title:"Urgency Engine Activated",body:"Severity exceeds the push threshold. The system activates the immediate distribution workflow — bypassing the normal pull cycle entirely. This is the architectural switch: when the world moves fast, the system pushes instead of waiting for portfolios to pull.",
+   reasoning:["Severity CRITICAL exceeds threshold (>0.85)","Push workflow activated immediately","Normal pull cycle bypassed","All downstream steps run in push priority mode"],
+   facts:[{k:"Threshold",v:"0.85 severity"},{k:"Actual",v:"0.94 — well above"},{k:"Mode",v:"PUSH — immediate distribution"},{k:"Latency target",v:"< 60 seconds to trader"}],
+   highlight:"This is why the architecture needs both paths. Pull handles daily flow. Push handles the moments that can't wait."},
+
+  {phase:"KG Traversal",title:"Knowledge Graph Impact Traversal",body:"The engine traces the impact through the knowledge graph: Conflict → Supply Risk → Crude Oil → Brent. Each hop is a causal inference. The chain terminates at tradable benchmarks — the same nodes the pull path would eventually reach, but in seconds instead of a full cycle.",
+   reasoning:["Middle East conflict → regional supply risk","Supply risk → crude oil price pressure","Crude oil → Brent benchmark (primary)","Full traversal: 4 hops in < 2 seconds"],
+   facts:[{k:"Traversal",v:"Conflict → Supply Risk → Crude Oil → Brent"},{k:"Hops",v:"4"},{k:"Latency",v:"< 2 seconds"},{k:"Terminal node",v:"Brent (tradable)"}]},
+
+  {phase:"Discovery",title:"Portfolio Discovery",body:"The system scans all trader portfolios for exposure to the impacted benchmarks. John (Long Brent) and Sarah (Long WTI) are directly exposed. Michael (Short Gas) has no crude exposure and is excluded from the push alert.",
+   reasoning:["Scanned all active portfolios against Brent and Crude Oil","John: Long Brent — DIRECT exposure","Sarah: Long WTI — INDIRECT exposure via crude","Michael: Short Natural Gas — NO exposure, excluded"],
+   facts:[{k:"Portfolios scanned",v:"all active"},{k:"Impacted",v:"John (Brent), Sarah (WTI)"},{k:"Excluded",v:"Michael (no crude exposure)"},{k:"Match rate",v:"2 of 3 traders"}]},
+
+  {phase:"Alert",title:"Push Alert Distribution",body:"Alerts are dispatched to John and Sarah — the two traders with live exposure. Michael is not alerted. The push path completes: from breaking event to trader notification in under 60 seconds.",
+   reasoning:["Alert routed to John (Long Brent, direct)","Alert routed to Sarah (Long WTI, indirect)","Michael excluded (no crude exposure)","End-to-end latency: ~45 seconds"],
+   facts:[{k:"Alerts sent",v:"2 of 3 traders"},{k:"Channels",v:"Desktop push, mobile, email"},{k:"Latency",v:"~45 seconds end-to-end"},{k:"False positive rate",v:"0% (exposure-verified)"}]},
+
+  {phase:"History",title:"Historical Analog Search",body:"Even in push mode the engine anchors predictions in historical data. Two analogs surface: a Gulf War escalation that moved Brent +$12 in 7 days, and the 2024 Iran tensions that lifted Brent +$6 in 4 days.",
+   reasoning:["Gulf War analog: Brent +$12 / 7 days","Iran Tensions 2024: Brent +$6 / 4 days","Weighted analog estimate: +$8 expected move","Analogs grounded in comparable severity and region"],
+   facts:[{k:"Gulf War analog",v:"Brent +$12 in 7d"},{k:"Iran 2024",v:"Brent +$6 in 4d"},{k:"Weighted estimate",v:"+$8 expected"},{k:"Analog confidence",v:"0.81"}]},
+
+  {phase:"Brief",title:"Trader Alert Brief",body:"The final intelligence brief is pushed directly to each impacted trader's screen. Every claim is traceable through the knowledge graph back to its source. Human review is flagged — the system recommends, the trader decides.",
+   reasoning:[],facts:[],brief:true,push:true},
+];
+
+const PUSH_CONFIDENCE=[.12,.36,.55,.72,.8,.86,.88,.92];
+const PUSH_HIGHLIGHTS=[
+  ["x_event"],
+  ["x_sev","x_com","x_reg"],
+  ["x_urgent","x_sev"],
+  ["x_conflict","x_risk","x_crude","x_brent"],
+  ["x_john","x_sarah","x_michael"],
+  ["x_alert","x_john","x_sarah"],
+  ["x_hist1","x_hist2","x_conflict"],
+  ["x_john","x_sarah"],
+];
+
+/* ===================================================================
+   GEOMETRY HELPERS
+   =================================================================== */
+function makeNodeMap(nodes){return Object.fromEntries(nodes.map(n=>[n.id,n]))}
+
+function anchor(n,tx,ty){
+  const dx=tx-n.x,dy=ty-n.y,hw=n.w/2+5,hh=n.h/2+5;
+  if(!dx&&!dy)return{x:n.x,y:n.y};
+  const sx=dx?hw/Math.abs(dx):Infinity,sy=dy?hh/Math.abs(dy):Infinity,t=Math.min(sx,sy);
+  return{x:n.x+dx*t,y:n.y+dy*t};
+}
+
+function edgeGeom(e,nmap){
+  const s=nmap[e.s],t=nmap[e.t];
+  if(!s||!t)return null;
+  const a=anchor(s,t.x,t.y),b=anchor(t,s.x,s.y);
+  return{a,b,d:`M ${a.x} ${a.y} L ${b.x} ${b.y}`};
+}
+
+/* ===================================================================
+   CONFIDENCE RING
+   =================================================================== */
+function ConfidenceRing({value,size=120,stroke=10}){
+  const r=(size-stroke)/2,c=2*Math.PI*r,pct=Math.round(value*100);
+  const color=value>=.85?C.up:value>=.6?C.event:C.sub;
+  return(
+    <div style={{position:"relative",display:"inline-flex",alignItems:"center",justifyContent:"center",width:size,height:size}}>
+      <svg width={size} height={size} style={{transform:"rotate(-90deg)"}}>
+        <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={C.line} strokeWidth={stroke}/>
+        <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={color} strokeWidth={stroke}
+          strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c*(1-value)}
+          style={{transition:"stroke-dashoffset 900ms cubic-bezier(.22,1,.36,1), stroke 600ms"}}/>
+      </svg>
+      <div style={{position:"absolute",display:"flex",flexDirection:"column",alignItems:"center"}}>
+        <span style={{fontSize:28,fontWeight:600,color:C.text,fontVariantNumeric:"tabular-nums"}}>{pct}</span>
+        <span style={{fontSize:10,letterSpacing:"0.2em",color:C.faint}}>PERCENT</span>
+      </div>
+    </div>
+  );
+}
+
+/* ===================================================================
+   CHIP
+   =================================================================== */
+function Chip({children,color}){
+  return <span style={{display:"inline-flex",alignItems:"center",gap:4,borderRadius:999,padding:"4px 10px",fontSize:12,fontWeight:500,background:color+"1a",color,border:"1px solid "+color+"55"}}>{children}</span>;
+}
+
+/* ===================================================================
+   GRAPH NODE
+   =================================================================== */
+function GraphNode({node,visible,highlighted,dimmed,order}){
+  if(!visible)return null;
+  const color=FAM[node.family]||C.faint;
+  const IconFn=I[node.icon]||I.radar;
+  const isUrgent=node.family==="urgent"||node.family==="danger";
+  return(
+    <div style={{
+      position:"absolute",left:(node.x/VW*100)+"%",top:(node.y/VH*100)+"%",width:node.w,
+      transform:"translate(-50%,-50%)",
+      animation:`nodeIn .55s cubic-bezier(.22,1,.36,1) ${order*70}ms both`,
+      opacity:dimmed?.3:1,filter:dimmed?"grayscale(.7)":"none",
+      transition:"opacity .5s, filter .5s",zIndex:highlighted?30:20,
+    }}>
+      <div style={{
+        display:"flex",alignItems:"center",gap:10,borderRadius:12,padding:"8px 12px",
+        background:`linear-gradient(180deg,${C.card},${C.panel})`,
+        borderLeft:`3px solid ${color}`,
+        border:`1px solid ${highlighted?color:C.line}`,
+        boxShadow:highlighted
+          ?`0 0 0 1px ${color}55, 0 0 22px ${color}55, 0 8px 24px rgba(0,0,0,.5)`
+          :"0 6px 18px rgba(0,0,0,.45)",
+        animation:isUrgent&&highlighted?"urgentPulse 1.8s ease infinite":undefined,
+      }}>
+        <span style={{display:"grid",placeItems:"center",width:32,height:32,borderRadius:8,background:color+"1f",color,flexShrink:0}}>
+          <IconFn sz={node.big?18:15} sw={2.2}/>
+        </span>
+        <span style={{minWidth:0}}>
+          <span style={{display:"block",fontSize:13,fontWeight:600,lineHeight:1.2,color:C.text,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{node.label}</span>
+          {node.sub&&<span style={{display:"block",fontSize:11,lineHeight:1.2,color:C.faint,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{node.sub}</span>}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/* ===================================================================
+   GRAPH EDGES (SVG)
+   =================================================================== */
+function GraphEdges({edges,nodes,stage,isPush}){
+  const nmap=useMemo(()=>makeNodeMap(nodes),[nodes]);
+  const vis=edges.filter(e=>e.stage<=stage);
+
+  function sty(e){
+    const base={color:C.faint,width:1.5,dash:null,glow:false,flow:false,opacity:.7};
+    switch(e.type){
+      case"portfolio":return{...base,color:C.portfolio,opacity:.6};
+      case"interest":return{...base,color:C.entity,dash:"5 6"};
+      case"filter":return{...base,color:"#818cf8",width:2.2,glow:true,opacity:.9};
+      case"source":return{...base,color:C.evidence,dash:"4 6"};
+      case"extract":return{...base,color:C.event,dash:"5 6"};
+      case"traverse":return{...base,color:C.commodity,width:2.4,glow:true,opacity:1};
+      case"match":return{...base,color:C.match,width:2.6,glow:true,opacity:1};
+      case"flow":return{...base,color:isPush?C.push:C.reasoning,width:2.6,flow:true,opacity:1};
+      case"evidence":return{...base,color:C.evidence,dash:"2 7",width:2};
+      case"supply":return{...base,color:C.supply,width:2};
+      default:return base;
+    }
+  }
+
+  const families=["portfolio","event","entity","commodity","supply","reasoning","evidence","match","push","danger","filter"];
+  const fColors={...FAM,match:C.match,filter:"#818cf8"};
+
+  return(
+    <svg viewBox={`0 0 ${VW} ${VH}`} style={{position:"absolute",inset:0,width:"100%",height:"100%",zIndex:10}}>
+      <defs>
+        <pattern id="grid2" width="34" height="34" patternUnits="userSpaceOnUse">
+          <path d="M 34 0 L 0 0 0 34" fill="none" stroke={C.line} strokeWidth=".6" opacity=".3"/>
+        </pattern>
+        {families.map(k=>(
+          <marker key={k} id={`a2-${k}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill={fColors[k]||C.faint}/>
+          </marker>
+        ))}
+        <filter id="glow2" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="3.2" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <rect x="0" y="0" width={VW} height={VH} fill="url(#grid2)"/>
+      {vis.map(e=>{
+        const g=edgeGeom(e,nmap);
+        if(!g)return null;
+        const s=sty(e);
+        const mf=e.type==="match"?"match":e.type==="portfolio"?"portfolio":e.type==="traverse"||e.type==="supply"?"commodity":e.type==="flow"?(isPush?"push":"reasoning"):e.type==="evidence"?"evidence":e.type==="filter"?"filter":"event";
+        return(
+          <g key={e.id} style={{animation:"edgeIn .6s ease both"}}>
+            {s.glow&&<path d={g.d} fill="none" stroke={s.color} strokeWidth={s.width+5} opacity=".35" filter="url(#glow2)"/>}
+            <path d={g.d} fill="none" stroke={s.color} strokeWidth={s.width}
+              strokeDasharray={s.dash||undefined} opacity={s.opacity}
+              markerEnd={`url(#a2-${mf})`} strokeLinecap="round"/>
+            {s.flow&&(
+              <>
+                <path d={g.d} fill="none" stroke={s.color} strokeWidth={s.width}
+                  strokeDasharray="7 11" opacity=".95"
+                  style={{animation:"energy 1.1s linear infinite"}} filter="url(#glow2)"/>
+                <circle r="3.4" fill="#fff" opacity=".9">
+                  <animateMotion dur="1.6s" repeatCount="indefinite" path={g.d}/>
+                </circle>
+                <circle r="2.4" fill={s.color}>
+                  <animateMotion dur="1.6s" begin=".8s" repeatCount="indefinite" path={g.d}/>
+                </circle>
+              </>
+            )}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+/* ===================================================================
+   SECTION HELPER
+   =================================================================== */
+function Section({icon,label,children}){
+  return(
+    <div style={{marginBottom:4}}>
+      <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10}}>
+        <span style={{color:C.faint}}>{icon}</span>
+        <span style={{fontSize:11,fontWeight:600,textTransform:"uppercase",letterSpacing:"0.18em",color:C.faint}}>{label}</span>
+        <span style={{marginLeft:4,height:1,flex:1,background:C.line}}/>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+/* ===================================================================
+   TRADER BRIEF (insight panels for both modes)
+   =================================================================== */
+function PullBrief(){
+  return(
+    <div style={{animation:"panelIn .5s ease both",display:"flex",flexDirection:"column",gap:16}}>
+      <div style={{display:"flex",alignItems:"center",gap:8}}>
+        <span style={{fontSize:11,fontWeight:600,letterSpacing:"0.25em",color:C.event}}>INSIGHT</span>
+        <span style={{fontSize:11,color:C.faint}}>· step 8 of 8 · pull mode</span>
+      </div>
+      <h2 style={{fontSize:22,fontWeight:600,color:C.text}}>Trader Intelligence Brief</h2>
+      <div style={{display:"flex",alignItems:"center",gap:20,borderRadius:16,padding:16,background:C.panel2,border:`1px solid ${C.line}`}}>
+        <ConfidenceRing value={.88} size={100} stroke={10}/>
+        <div style={{display:"flex",flexDirection:"column",gap:6}}>
+          <span style={{fontSize:10,textTransform:"uppercase",letterSpacing:"0.2em",color:C.faint}}>Expected direction</span>
+          <span style={{display:"flex",alignItems:"center",gap:8,fontSize:24,fontWeight:700,color:C.up}}>
+            <I.arrow sz={22}/> BULLISH
+          </span>
+          <span style={{fontSize:11,color:C.sub}}>short-term upward pressure on crude</span>
+        </div>
+      </div>
+      <BriefRow label="Affected positions"><div style={{display:"flex",flexWrap:"wrap",gap:8}}><Chip color={C.portfolio}>Long Brent · +2,400 lots</Chip><Chip color={C.portfolio}>Long WTI · +1,800 lots</Chip></div></BriefRow>
+      <BriefRow label="Reasoning path"><span style={{fontSize:13,color:C.sub}}>Storm → Refinery → Crude Oil → Long Brent / WTI</span></BriefRow>
+      <BriefRow label="Historical context"><div style={{display:"flex",flexWrap:"wrap",gap:8}}><Chip color={C.evidence}>Hurricane Ida: +$8 / 5d</Chip><Chip color={C.evidence}>OPEC Cut: +$5 / 3d</Chip></div></BriefRow>
+      <BriefRow label="Sources"><div style={{display:"flex",flexWrap:"wrap",gap:8}}><Chip color={C.evidence}><I.rss sz={12}/> Reuters</Chip><Chip color={C.evidence}><I.bar sz={12}/> Bloomberg</Chip><Chip color={C.evidence}><I.satellite sz={12}/> NOAA</Chip></div></BriefRow>
+      <div style={{display:"flex",alignItems:"center",gap:12,borderRadius:12,padding:12,background:C.event+"14",border:`1px solid ${C.event}55`}}>
+        <I.shield sz={18} col={C.event}/>
+        <div><div style={{fontSize:13,fontWeight:600,color:C.text}}>Human review required</div><div style={{fontSize:11,color:C.sub}}>Sizing and hedge decision left to trader before execution.</div></div>
+      </div>
+    </div>
+  );
+}
+
+function PushBrief(){
+  return(
+    <div style={{animation:"panelIn .5s ease both",display:"flex",flexDirection:"column",gap:16}}>
+      <div style={{display:"flex",alignItems:"center",gap:8}}>
+        <span style={{fontSize:11,fontWeight:600,letterSpacing:"0.25em",color:C.push}}>PUSH ALERT</span>
+        <span style={{fontSize:11,color:C.faint}}>· step 8 of 8 · push mode</span>
+      </div>
+      <h2 style={{fontSize:22,fontWeight:600,color:C.text}}>Critical Event Alert Brief</h2>
+      <div style={{display:"flex",alignItems:"center",gap:20,borderRadius:16,padding:16,background:"#1a0a0e",border:`1px solid ${C.push}44`}}>
+        <ConfidenceRing value={.92} size={100} stroke={10}/>
+        <div style={{display:"flex",flexDirection:"column",gap:6}}>
+          <span style={{fontSize:10,textTransform:"uppercase",letterSpacing:"0.2em",color:C.faint}}>Severity</span>
+          <span style={{display:"flex",alignItems:"center",gap:8,fontSize:24,fontWeight:700,color:C.danger}}>
+            <I.alert sz={22}/> CRITICAL
+          </span>
+          <span style={{fontSize:11,color:C.sub}}>immediate trader action recommended</span>
+        </div>
+      </div>
+      <BriefRow label="Event"><span style={{fontSize:13,color:C.text}}>Middle East conflict escalation — major oil supply routes at risk.</span></BriefRow>
+      <BriefRow label="Impact traversal"><span style={{fontSize:13,color:C.sub}}>Conflict → Supply Risk → Crude Oil → Brent</span></BriefRow>
+      <BriefRow label="Impacted traders"><div style={{display:"flex",flexWrap:"wrap",gap:8}}><Chip color={C.portfolio}>John · Long Brent</Chip><Chip color={C.portfolio}>Sarah · Long WTI</Chip><Chip color={C.faint}>Michael · excluded</Chip></div></BriefRow>
+      <BriefRow label="Historical analogs"><div style={{display:"flex",flexWrap:"wrap",gap:8}}><Chip color={C.evidence}>Gulf War: +$12 / 7d</Chip><Chip color={C.evidence}>Iran 2024: +$6 / 4d</Chip></div></BriefRow>
+      <BriefRow label="Expected direction"><span style={{display:"inline-flex",alignItems:"center",gap:6,fontSize:15,fontWeight:600,color:C.up}}><I.arrow sz={16}/> BULLISH — upward pressure on crude</span></BriefRow>
+      <div style={{display:"flex",alignItems:"center",gap:12,borderRadius:12,padding:12,background:C.danger+"14",border:`1px solid ${C.danger}55`}}>
+        <I.shield sz={18} col={C.danger}/>
+        <div><div style={{fontSize:13,fontWeight:600,color:C.text}}>Human review required</div><div style={{fontSize:11,color:C.sub}}>Push alerts inform — they do not auto-execute. Trader makes the call.</div></div>
+      </div>
+    </div>
+  );
+}
+
+function BriefRow({label,children}){
+  return <div style={{marginBottom:4}}><div style={{marginBottom:6,fontSize:11,fontWeight:600,textTransform:"uppercase",letterSpacing:"0.18em",color:C.faint}}>{label}</div>{children}</div>;
+}
+
+/* ===================================================================
+   STAGE PANEL
+   =================================================================== */
+function StagePanel({stageData,stageIdx,total,confidence,isPush}){
+  const s=stageData;
+  if(s.brief)return isPush?<PushBrief/>:<PullBrief/>;
+  const accentColor=isPush?C.push:C.event;
+  return(
+    <div key={stageIdx+"-"+(isPush?"push":"pull")} style={{animation:"panelIn .45s ease both",display:"flex",flexDirection:"column",gap:18}}>
+      <div>
+        <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:4}}>
+          <span style={{fontSize:11,fontWeight:600,letterSpacing:"0.25em",color:accentColor}}>{s.phase.toUpperCase()}</span>
+          <span style={{fontSize:11,color:C.faint}}>· step {stageIdx+1} of {total}</span>
+        </div>
+        <h2 style={{fontSize:22,fontWeight:600,color:C.text}}>{s.title}</h2>
+      </div>
+      <p style={{fontSize:13,lineHeight:1.7,color:C.sub}}>{s.body}</p>
+
+      {s.highlight&&(
+        <div style={{borderRadius:10,padding:12,background:accentColor+"12",border:`1px solid ${accentColor}44`}}>
+          <span style={{fontSize:12,fontWeight:600,color:accentColor}}>{s.highlight}</span>
+        </div>
+      )}
+
+      <Section icon={<I.git sz={14}/>} label="Reasoning">
+        <ul style={{display:"flex",flexDirection:"column",gap:8,listStyle:"none"}}>
+          {s.reasoning.map((r,i)=>(
+            <li key={i} style={{display:"flex",alignItems:"flex-start",gap:10,fontSize:13}}>
+              <span style={{marginTop:2,display:"grid",placeItems:"center",width:16,height:16,borderRadius:999,background:C.reasoning+"22",color:C.reasoning,flexShrink:0}}><I.check sz={10} sw={3}/></span>
+              <span style={{color:C.sub}}>{r}</span>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section icon={<I.target sz={14}/>} label="Generated facts">
+        <div style={{display:"flex",flexDirection:"column"}}>
+          {s.facts.map((f,i)=>(
+            <div key={i} style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:16,padding:"8px 0",borderTop:i?"1px solid "+C.line:undefined}}>
+              <span style={{fontSize:11,textTransform:"uppercase",letterSpacing:"0.12em",color:C.faint}}>{f.k}</span>
+              <span style={{textAlign:"right",fontSize:13,fontWeight:500,color:C.text}}>{f.v}</span>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section icon={<I.radar sz={14}/>} label="Confidence">
+        <div style={{display:"flex",alignItems:"center",gap:16}}>
+          <ConfidenceRing value={confidence} size={88} stroke={8}/>
+          <p style={{fontSize:13,color:C.sub}}>
+            {confidence<.3?"Early stage — signal building as entities resolve.":
+             confidence<.6?"Chain strengthening as commodity and impact links emerge.":
+             confidence<.8?"High confidence — multiple independent chains converge.":
+             "Strong conviction backed by evidence and historical analogs."}
+          </p>
+        </div>
+      </Section>
+    </div>
+  );
+}
+
+/* ===================================================================
+   MODE TAB BAR
+   =================================================================== */
+function ModeTabs({mode,setMode}){
+  const tabs=[{k:"pull",label:"Pull Intelligence",sub:"Portfolio-driven",color:C.portfolio},{k:"push",label:"Push Intelligence",sub:"Event-driven",color:C.push}];
+  return(
+    <div style={{display:"flex",gap:6}}>
+      {tabs.map(t=>{
+        const on=mode===t.k;
+        return(
+          <button key={t.k} onClick={()=>setMode(t.k)} style={{
+            display:"flex",alignItems:"center",gap:8,padding:"6px 14px",borderRadius:8,border:"1px solid "+(on?t.color+"88":C.line),
+            background:on?t.color+"1a":"transparent",cursor:"pointer",color:on?t.color:C.faint,transition:"all .25s",fontFamily:"inherit",fontSize:13,fontWeight:on?600:400,
+          }}>
+            {t.k==="pull"?<I.search sz={14}/>:<I.zap sz={14}/>}
+            <span>{t.label}</span>
+            <span style={{fontSize:10,color:on?t.color+"bb":C.faint,marginLeft:2}}>({t.sub})</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ===================================================================
+   BREADCRUMB
+   =================================================================== */
+function Breadcrumb({phases,stage,accentColor}){
+  return(
+    <div style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:6}}>
+      {phases.map((p,i)=>{
+        const on=i===stage;
+        const done=i<stage;
+        const col=on?accentColor:done?C.portfolio:C.faint;
+        return(
+          <React.Fragment key={p}>
+            <span style={{borderRadius:6,padding:"2px 8px",fontSize:11,fontWeight:500,color:col,background:on?accentColor+"1f":"transparent",border:on?"1px solid "+accentColor+"66":"1px solid transparent",transition:"all .25s"}}>{p}</span>
+            {i<phases.length-1&&<span style={{color:C.line}}>›</span>}
+          </React.Fragment>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ===================================================================
+   LEGEND
+   =================================================================== */
+function Legend({isPush}){
+  const items=isPush
+    ?[["Event",C.event],["Danger",C.danger],["Commodity",C.commodity],["Reasoning",C.reasoning],["Trader",C.portfolio],["Push",C.push],["Evidence",C.evidence]]
+    :[["Portfolio",C.portfolio],["Interest",C.entity],["Commodity",C.commodity],["Filter","#818cf8"],["Event",C.event],["Evidence",C.evidence],["Match",C.match]];
+  return(
+    <div style={{position:"absolute",bottom:12,left:12,display:"flex",flexWrap:"wrap",gap:"4px 12px",borderRadius:8,padding:"6px 12px",background:C.panel+"cc",border:`1px solid ${C.line}`,fontSize:11,color:C.sub,zIndex:40,pointerEvents:"none"}}>
+      {items.map(([l,col])=>(
+        <span key={l} style={{display:"inline-flex",alignItems:"center",gap:6}}>
+          <span style={{width:8,height:8,borderRadius:999,background:col}}/>{l}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/* ===================================================================
+   ARCHITECTURE COMPARE (shown in header area)
+   =================================================================== */
+function ArchBadge({mode}){
+  if(mode==="pull")return(
+    <div style={{fontSize:10,color:C.portfolio,background:C.portfolio+"14",border:"1px solid "+C.portfolio+"44",borderRadius:6,padding:"3px 8px",display:"inline-flex",alignItems:"center",gap:4}}>
+      <I.search sz={10} col={C.portfolio}/> Portfolio → Targeted Retrieval → KG → Insight
+    </div>
+  );
+  return(
+    <div style={{fontSize:10,color:C.push,background:C.push+"14",border:"1px solid "+C.push+"44",borderRadius:6,padding:"3px 8px",display:"inline-flex",alignItems:"center",gap:4}}>
+      <I.zap sz={10} col={C.push}/> Event → Classify → KG → Portfolio Discovery → Push
+    </div>
+  );
+}
+
+/* ===================================================================
+   APP
+   =================================================================== */
+function App(){
+  const[mode,setModeRaw]=useState("pull");
+  const[stage,setStage]=useState(0);
+  const[playing,setPlaying]=useState(false);
+  const[runId,setRunId]=useState(0);
+
+  const isPush=mode==="push";
+  const nodes=isPush?PUSH_NODES:PULL_NODES;
+  const edges=isPush?PUSH_EDGES:PULL_EDGES;
+  const stages=isPush?PUSH_STAGES:PULL_STAGES;
+  const conf=isPush?PUSH_CONFIDENCE:PULL_CONFIDENCE;
+  const highlights=isPush?PUSH_HIGHLIGHTS:PULL_HIGHLIGHTS;
+  const last=stages.length-1;
+
+  const setMode=useCallback((m)=>{setModeRaw(m);setStage(0);setPlaying(false);setRunId(r=>r+1);},[]);
+  const next=useCallback(()=>setStage(s=>Math.min(s+1,last)),[last]);
+  const prev=useCallback(()=>setStage(s=>Math.max(s-1,0)),[]);
+  const reset=useCallback(()=>{setStage(0);setPlaying(false);setRunId(r=>r+1);},[]);
+
+  useEffect(()=>{
+    if(!playing)return;
+    if(stage>=last){setPlaying(false);return;}
+    const id=setTimeout(()=>setStage(s=>Math.min(s+1,last)),3400);
+    return()=>clearTimeout(id);
+  },[playing,stage,last]);
+
+  useEffect(()=>{
+    const onKey=e=>{if(e.key==="ArrowRight")next();else if(e.key==="ArrowLeft")prev();};
+    window.addEventListener("keydown",onKey);
+    return()=>window.removeEventListener("keydown",onKey);
+  },[next,prev]);
+
+  const highlightSet=useMemo(()=>new Set(highlights[stage]||[]),[highlights,stage]);
+  const visibleNodes=nodes.filter(n=>n.stage<=stage);
+  const phases=stages.map(s=>s.phase);
+  const accentColor=isPush?C.push:C.event;
+
+  // dimming logic
+  const dimSet=useMemo(()=>{
+    const s=new Set();
+    if(!isPush&&stage>=6){/* nothing to dim in pull final */}
+    if(isPush&&stage>=4){s.add("x_michael");}
+    return s;
+  },[isPush,stage]);
+
+  const btnBase={fontFamily:"inherit",cursor:"pointer",display:"inline-flex",alignItems:"center",gap:6,borderRadius:8,fontSize:13,fontWeight:500,transition:"all .15s",border:"1px solid "+C.line};
+
+  return(
+    <div style={{width:"100%",height:"100%",display:"flex",flexDirection:"column",background:C.bg,color:C.text,overflow:"hidden"}}>
+      {/* HEADER */}
+      <header style={{display:"flex",flexDirection:"column",gap:8,padding:"10px 20px 10px",borderBottom:"1px solid "+C.line}}>
+        <div style={{display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"space-between",gap:12}}>
+          <div style={{display:"flex",alignItems:"center",gap:12}}>
+            <span style={{display:"grid",placeItems:"center",width:36,height:36,borderRadius:8,background:C.portfolio+"1f",color:C.portfolio}}><I.radar sz={20}/></span>
+            <div>
+              <h1 style={{fontSize:15,fontWeight:600,lineHeight:1.3,color:C.text}}>Commodity Intelligence Hybrid Flow Explorer</h1>
+              <p style={{fontSize:11,color:C.faint}}>Pull + Push architecture for portfolio-aware trader intelligence</p>
+            </div>
+          </div>
+          <div style={{display:"flex",alignItems:"center",gap:16}}>
+            <ArchBadge mode={mode}/>
+            <div style={{textAlign:"right"}}>
+              <div style={{fontSize:10,textTransform:"uppercase",letterSpacing:"0.2em",color:C.faint}}>Confidence</div>
+              <div style={{fontSize:20,fontWeight:600,color:stage===last?C.up:accentColor,fontVariantNumeric:"tabular-nums"}}>{Math.round(conf[stage]*100)}%</div>
+            </div>
+          </div>
+        </div>
+        <div style={{display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"space-between",gap:8}}>
+          <ModeTabs mode={mode} setMode={setMode}/>
+          <Breadcrumb phases={phases} stage={stage} accentColor={accentColor}/>
+        </div>
+      </header>
+
+      {/* BODY */}
+      <div style={{flex:1,display:"grid",gridTemplateColumns:"1.55fr 1fr",overflow:"hidden",minHeight:0}}>
+        {/* GRAPH */}
+        <div style={{position:"relative",overflow:"hidden",borderRight:"1px solid "+C.line,background:`radial-gradient(120% 90% at 30% 0%, ${C.panel} 0%, ${C.bg} 60%)`}}>
+          <div key={runId+mode} style={{position:"absolute",inset:0}}>
+            <GraphEdges edges={edges} nodes={nodes} stage={stage} isPush={isPush}/>
+            {visibleNodes.map((n,i)=>(
+              <GraphNode key={n.id} node={n} visible
+                highlighted={highlightSet.has(n.id)}
+                dimmed={dimSet.has(n.id)}
+                order={Math.max(0,i-nodes.filter(m=>m.stage<n.stage).length)}/>
+            ))}
+          </div>
+          <Legend isPush={isPush}/>
+        </div>
+
+        {/* PANEL */}
+        <div className="cif-scroll" style={{overflowY:"auto",padding:20,background:C.panel}}>
+          <StagePanel stageData={stages[stage]} stageIdx={stage} total={stages.length} confidence={conf[stage]} isPush={isPush}/>
+        </div>
+      </div>
+
+      {/* CONTROLS */}
+      <footer style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,padding:"10px 20px",borderTop:"1px solid "+C.line,background:C.panel}}>
+        <div style={{display:"flex",alignItems:"center",gap:8}}>
+          <button onClick={prev} disabled={stage===0} style={{...btnBase,padding:"7px 12px",background:C.card,color:C.text,opacity:stage===0?.35:1}}>
+            <I.left sz={15}/> Previous
+          </button>
+          <button onClick={next} disabled={stage===last} style={{...btnBase,padding:"7px 16px",background:isPush?C.push:C.portfolio,color:"#04121a",fontWeight:600,border:"1px solid "+(isPush?C.push:C.portfolio),opacity:stage===last?.35:1}}>
+            Next step <I.right sz={15}/>
+          </button>
+        </div>
+
+        <div style={{flex:1,display:"flex",alignItems:"center",gap:3,padding:"0 8px"}}>
+          {stages.map((_,i)=>(
+            <button key={i} onClick={()=>setStage(i)} style={{height:6,flex:1,borderRadius:999,background:i<=stage?(stage===last?C.up:isPush?C.push:C.portfolio):C.line,border:"none",cursor:"pointer",transition:"background .3s"}} aria-label={`Step ${i+1}`}/>
+          ))}
+        </div>
+
+        <div style={{display:"flex",alignItems:"center",gap:8}}>
+          <button onClick={()=>{if(stage>=last)reset();setPlaying(p=>!p);}} style={{...btnBase,padding:"7px 12px",background:playing?accentColor+"22":C.card,color:playing?accentColor:C.text,borderColor:playing?accentColor+"88":C.line}}>
+            {playing?<><I.pause sz={15}/> Pause</>:<><I.play sz={15}/> Auto play</>}
+          </button>
+          <button onClick={reset} style={{...btnBase,padding:"7px 12px",background:C.card,color:C.sub}}>
+            <I.reset sz={15}/> Reset
+          </button>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>

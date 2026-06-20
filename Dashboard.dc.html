@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+
+<helmet>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    @keyframes glow {
+      0%, 100% { box-shadow: 0 0 6px rgba(59,130,246,0.3); }
+      50% { box-shadow: 0 0 14px rgba(59,130,246,0.5), 0 0 28px rgba(59,130,246,0.15); }
+    }
+    body { margin: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: #0A0E17; color: #F1F5F9; -webkit-font-smoothing: antialiased; }
+    * { box-sizing: border-box; }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+  </style>
+</helmet>
+
+<div data-screen-label="Dashboard" style="display:flex; flex-direction:column; height:100vh; overflow:hidden;">
+
+  <!-- ═══════ NAVBAR ═══════ -->
+  <header style="display:flex; align-items:center; justify-content:space-between; padding:0 28px; height:56px; border-bottom:1px solid #1E293B; background:#0D1117; flex-shrink:0;">
+    <div style="display:flex; align-items:center; gap:12px;">
+      <div style="width:8px; height:8px; border-radius:50%; background:#3B82F6; box-shadow:0 0 8px rgba(59,130,246,0.5);"></div>
+      <span style="font-size:16px; font-weight:600; color:#F1F5F9; letter-spacing:-0.3px;">Commodity Intelligence Assistant</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:20px;">
+      <span style="font-size:12px; color:#64748B;">Last updated {{ lastUpdated }}</span>
+      <sc-if value="{{ isNotRefreshing }}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{ handleRefresh }}" style="background:#3B82F6; color:white; border:none; padding:8px 20px; border-radius:6px; font-size:13px; font-weight:500; cursor:pointer; font-family:inherit;" style-hover="background:#2563EB;" style-active="background:#1D4ED8;">Refresh Intelligence</button>
+      </sc-if>
+      <sc-if value="{{ isRefreshing }}" hint-placeholder-val="{{ false }}">
+        <button style="background:#1E3A5F; color:#93C5FD; border:none; padding:8px 20px; border-radius:6px; font-size:13px; font-weight:500; cursor:not-allowed; font-family:inherit; animation:pulse 1.5s ease-in-out infinite;">Processing…</button>
+      </sc-if>
+    </div>
+  </header>
+
+  <!-- ═══════ KPI CARDS ═══════ -->
+  <div style="display:flex; gap:16px; padding:20px 28px; flex-shrink:0;">
+    <div style="flex:1; background:#111827; border:1px solid #1E293B; border-radius:8px; padding:20px 24px;">
+      <div style="font-size:11px; color:#64748B; text-transform:uppercase; letter-spacing:1px; font-weight:600; margin-bottom:10px;">Total Positions</div>
+      <div style="font-size:30px; font-weight:700; color:#F1F5F9; letter-spacing:-1px;">{{ totalPositions }}</div>
+    </div>
+    <div style="flex:1; background:#111827; border:1px solid #1E293B; border-radius:8px; padding:20px 24px;">
+      <div style="font-size:11px; color:#64748B; text-transform:uppercase; letter-spacing:1px; font-weight:600; margin-bottom:10px;">Commodities</div>
+      <div style="font-size:30px; font-weight:700; color:#F1F5F9; letter-spacing:-1px;">{{ commoditiesCovered }}</div>
+    </div>
+    <div style="flex:1; background:#111827; border:1px solid #1E293B; border-radius:8px; padding:20px 24px;">
+      <div style="font-size:11px; color:#64748B; text-transform:uppercase; letter-spacing:1px; font-weight:600; margin-bottom:10px;">Regions</div>
+      <div style="font-size:30px; font-weight:700; color:#F1F5F9; letter-spacing:-1px;">{{ regionsCovered }}</div>
+    </div>
+    <div style="flex:1; background:#111827; border:1px solid rgba(245,158,11,0.25); border-radius:8px; padding:20px 24px;">
+      <div style="font-size:11px; color:#64748B; text-transform:uppercase; letter-spacing:1px; font-weight:600; margin-bottom:10px;">High Priority</div>
+      <div style="font-size:30px; font-weight:700; color:#F59E0B; letter-spacing:-1px;">{{ highPriorityCount }}</div>
+    </div>
+  </div>
+
+  <!-- ═══════ MAIN CONTENT ═══════ -->
+  <div style="display:grid; grid-template-columns:340px 1fr 400px; gap:16px; padding:0 28px; flex:1; min-height:0;">
+
+    <!-- ─── LEFT: PORTFOLIO OVERVIEW ─── -->
+    <div data-screen-label="Portfolio" style="background:#111827; border:1px solid #1E293B; border-radius:8px; overflow:hidden; display:flex; flex-direction:column;">
+      <div style="padding:16px 20px; border-bottom:1px solid #1E293B;">
+        <span style="font-size:13px; font-weight:600; color:#F1F5F9; text-transform:uppercase; letter-spacing:0.5px;">Portfolio Overview</span>
+      </div>
+      <div style="overflow-y:auto; flex:1;">
+        <!-- Table Header -->
+        <div style="display:grid; grid-template-columns:1fr 80px 52px 68px; gap:4px; padding:10px 16px; border-bottom:1px solid #1E293B; position:sticky; top:0; background:#111827; z-index:1;">
+          <span style="font-size:10px; color:#475569; text-transform:uppercase; letter-spacing:0.5px; font-weight:600;">Asset</span>
+          <span style="font-size:10px; color:#475569; text-transform:uppercase; letter-spacing:0.5px; font-weight:600;">Region</span>
+          <span style="font-size:10px; color:#475569; text-transform:uppercase; letter-spacing:0.5px; font-weight:600;">Dir</span>
+          <span style="font-size:10px; color:#475569; text-transform:uppercase; letter-spacing:0.5px; font-weight:600; text-align:right;">Exp.</span>
+        </div>
+        <!-- Portfolio Rows -->
+        <sc-for list="{{ positions }}" as="pos" hint-placeholder-count="10">
+          <div style="display:grid; grid-template-columns:1fr 80px 52px 68px; gap:4px; padding:10px 16px; border-bottom:1px solid rgba(30,41,59,0.25); align-items:center;" style-hover="background:rgba(30,41,59,0.25);">
+            <div>
+              <div style="font-size:12px; color:#E2E8F0; font-weight:500;">{{ pos.commodity }}</div>
+              <div style="font-size:10px; color:#475569; margin-top:1px;">{{ pos.contract }}</div>
+            </div>
+            <span style="font-size:10px; color:#94A3B8; line-height:1.3;">{{ pos.region }}</span>
+            <span style="font-size:11px; font-weight:600; color:{{ pos.dirColor }};">{{ pos.direction }}</span>
+            <span style="font-size:11px; color:#94A3B8; text-align:right; font-variant-numeric:tabular-nums;">{{ pos.exposure }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <!-- ─── CENTER: MARKET INTELLIGENCE FEED ─── -->
+    <div data-screen-label="Market Feed" style="background:#111827; border:1px solid #1E293B; border-radius:8px; overflow:hidden; display:flex; flex-direction:column;">
+      <div style="padding:16px 20px; border-bottom:1px solid #1E293B; display:flex; align-items:center; justify-content:space-between;">
+        <span style="font-size:13px; font-weight:600; color:#F1F5F9; text-transform:uppercase; letter-spacing:0.5px;">Market Intelligence Feed</span>
+        <span style="font-size:11px; color:#475569;">{{ feedEventCount }} events</span>
+      </div>
+      <div style="overflow-y:auto; flex:1;">
+        <!-- Feed Header -->
+        <div style="display:grid; grid-template-columns:1fr 86px 80px 36px 78px 116px; gap:8px; padding:10px 16px; border-bottom:1px solid #1E293B; position:sticky; top:0; background:#111827; z-index:1;">
+          <span style="font-size:10px; color:#475569; text-transform:uppercase; letter-spacing:0.5px; font-weight:600;">Event</span>
+          <span style="font-size:10px; color:#475569; text-transform:uppercase; letter-spacing:0.5px; font-weight:600;">Commodity</span>
+          <span style="font-size:10px; color:#475569; text-transform:uppercase; letter-spacing:0.5px; font-weight:600;">Region</span>
+          <span style="font-size:10px; color:#475569; text-transform:uppercase; letter-spacing:0.5px; font-weight:600;">Dir</span>
+          <span style="font-size:10px; color:#475569; text-transform:uppercase; letter-spacing:0.5px; font-weight:600;">Conf.</span>
+          <span style="font-size:10px; color:#475569; text-transform:uppercase; letter-spacing:0.5px; font-weight:600;">Source</span>
+        </div>
+        <!-- Feed Rows -->
+        <sc-for list="{{ feedEvents }}" as="evt" hint-placeholder-count="8">
+          <div style="display:grid; grid-template-columns:1fr 86px 80px 36px 78px 116px; gap:8px; padding:11px 16px; border-bottom:1px solid rgba(30,41,59,0.25); align-items:center;" style-hover="background:rgba(30,41,59,0.25);">
+            <div style="display:flex; align-items:center; gap:6px; overflow:hidden;">
+              <sc-if value="{{ evt.isConflict }}" hint-placeholder-val="{{ false }}">
+                <span style="background:rgba(245,158,11,0.15); color:#F59E0B; font-size:9px; font-weight:700; padding:2px 6px; border-radius:3px; white-space:nowrap; flex-shrink:0; letter-spacing:0.3px;">⚠ REVIEW</span>
+              </sc-if>
+              <span style="font-size:12px; color:#E2E8F0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ evt.headline }}</span>
+            </div>
+            <span style="font-size:11px; color:#94A3B8;">{{ evt.commodity }}</span>
+            <span style="font-size:11px; color:#94A3B8;">{{ evt.region }}</span>
+            <span style="font-size:15px; font-weight:700; text-align:center; color:{{ evt.arrowColor }};">{{ evt.arrow }}</span>
+            <div>
+              <div style="display:flex; align-items:center; gap:5px;">
+                <div style="flex:1; height:3px; background:#1E293B; border-radius:2px; overflow:hidden;">
+                  <div style="height:100%; border-radius:2px; background:#3B82F6; width:{{ evt.confWidth }};"></div>
+                </div>
+                <span style="font-size:10px; color:#94A3B8; font-variant-numeric:tabular-nums; min-width:26px; text-align:right;">{{ evt.confPct }}</span>
+              </div>
+            </div>
+            <a href="{{ evt.url }}" target="_blank" style="font-size:11px; color:{{ evt.tierColor }}; text-decoration:none;" style-hover="text-decoration:underline;">{{ evt.source }}</a>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <!-- ─── RIGHT: TRADER INTELLIGENCE BRIEF ─── -->
+    <div data-screen-label="Intelligence Brief" style="background:#111827; border:1px solid #1E293B; border-radius:8px; overflow:hidden; display:flex; flex-direction:column;">
+      <div style="padding:16px 20px; border-bottom:1px solid #1E293B; display:flex; align-items:center; justify-content:space-between;">
+        <span style="font-size:13px; font-weight:600; color:#F1F5F9; text-transform:uppercase; letter-spacing:0.5px;">Intelligence Brief</span>
+        <button style="background:transparent; border:1px solid #334155; color:#94A3B8; padding:5px 14px; border-radius:5px; font-size:11px; cursor:pointer; font-family:inherit;" style-hover="background:#1E293B; color:#E2E8F0;">Export PDF</button>
+      </div>
+      <div style="overflow-y:auto; flex:1; padding:12px;">
+        <sc-for list="{{ briefItems }}" as="brief" hint-placeholder-count="4">
+          <div style="background:#0D1117; border:1px solid #1E293B; border-radius:8px; margin-bottom:12px; overflow:hidden; border-left:3px solid {{ brief.severityColor }};">
+            <!-- Card Header -->
+            <div style="padding:14px 16px 8px; display:flex; align-items:center; justify-content:space-between;">
+              <span style="font-size:12px; font-weight:600; color:#E2E8F0;">{{ brief.commodity }}</span>
+              <span style="font-size:9px; font-weight:700; color:{{ brief.severityColor }}; background:{{ brief.severityBg }}; padding:3px 8px; border-radius:4px; letter-spacing:0.5px;">{{ brief.severity }}</span>
+            </div>
+            <!-- Summary -->
+            <div style="padding:0 16px 12px;">
+              <div style="font-size:13px; font-weight:600; color:#F1F5F9; margin-bottom:6px; line-height:1.4;">{{ brief.title }}</div>
+              <div style="font-size:12px; color:#94A3B8; line-height:1.55;">{{ brief.summary }}</div>
+            </div>
+            <!-- Affected Positions -->
+            <div style="padding:0 16px 10px;">
+              <div style="font-size:10px; color:#475569; text-transform:uppercase; letter-spacing:0.5px; font-weight:600; margin-bottom:5px;">Affected Positions</div>
+              <sc-for list="{{ brief.positions }}" as="p" hint-placeholder-count="2">
+                <div style="font-size:11px; color:#94A3B8; padding:2px 0;">
+                  <span style="color:#64748B; font-variant-numeric:tabular-nums;">{{ p.label }}</span> <span style="color:#334155;">·</span> {{ p.detail }}
+                </div>
+              </sc-for>
+            </div>
+            <!-- Direction + Confidence -->
+            <div style="padding:0 16px 12px; display:flex; align-items:center; gap:16px;">
+              <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+                <span style="font-size:14px; color:{{ brief.directionColor }};">{{ brief.directionArrow }}</span>
+                <span style="font-size:11px; font-weight:600; color:{{ brief.directionColor }};">{{ brief.directionLabel }}</span>
+              </div>
+              <div style="flex:1; display:flex; align-items:center; gap:8px;">
+                <span style="font-size:10px; color:#475569; font-weight:500; flex-shrink:0;">Conf.</span>
+                <div style="flex:1; height:4px; background:#1E293B; border-radius:2px; overflow:hidden;">
+                  <div style="height:100%; border-radius:2px; background:{{ brief.confColor }}; width:{{ brief.confWidth }};"></div>
+                </div>
+                <span style="font-size:11px; color:#94A3B8; font-variant-numeric:tabular-nums;">{{ brief.confPct }}</span>
+              </div>
+            </div>
+            <!-- Sources -->
+            <div style="padding:0 16px 14px;">
+              <div style="font-size:10px; color:#475569; text-transform:uppercase; letter-spacing:0.5px; font-weight:600; margin-bottom:5px;">Sources</div>
+              <div style="display:flex; flex-wrap:wrap; gap:4px 12px;">
+                <sc-for list="{{ brief.sources }}" as="src" hint-placeholder-count="2">
+                  <a href="{{ src.url }}" target="_blank" style="font-size:11px; color:{{ src.tierColor }}; text-decoration:none; display:inline-flex; align-items:center; gap:4px;" style-hover="text-decoration:underline;">
+                    {{ src.name }}
+                    <span style="font-size:9px; color:#475569; font-weight:500;">{{ src.tier }}</span>
+                  </a>
+                </sc-for>
+              </div>
+            </div>
+            <!-- Conflict Warning -->
+            <sc-if value="{{ brief.hasConflict }}" hint-placeholder-val="{{ false }}">
+              <div style="margin:0 12px 14px; background:rgba(245,158,11,0.07); border:1px solid rgba(245,158,11,0.18); border-radius:6px; padding:10px 12px; display:flex; gap:8px; align-items:flex-start;">
+                <span style="color:#F59E0B; font-size:14px; flex-shrink:0; line-height:1.3;">⚠</span>
+                <div>
+                  <div style="font-size:11px; font-weight:600; color:#F59E0B; margin-bottom:3px;">Conflicting Report — Human Review Required</div>
+                  <div style="font-size:11px; color:#94A3B8; line-height:1.45;">{{ brief.conflictNote }}</div>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══════ PIPELINE STATUS ═══════ -->
+  <div data-screen-label="Pipeline" style="padding:16px 28px 20px; border-top:1px solid #1E293B; background:#0D1117; flex-shrink:0;">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+      <span style="font-size:10px; color:#475569; text-transform:uppercase; letter-spacing:1px; font-weight:600;">Pipeline Status</span>
+      <sc-if value="{{ rejectedCount }}" hint-placeholder-val="{{ true }}">
+        <span style="font-size:10px; color:#475569;">{{ rejectedLabel }}</span>
+      </sc-if>
+    </div>
+    <div style="position:relative; padding:0 48px;">
+      <!-- Background connecting line -->
+      <div style="position:absolute; top:16px; left:100px; right:100px; height:1px; background:#1E293B;"></div>
+      <!-- Steps -->
+      <div style="display:flex; justify-content:space-between; position:relative;">
+        <sc-for list="{{ pipelineSteps }}" as="step" hint-placeholder-count="4">
+          <div style="display:flex; flex-direction:column; align-items:center; gap:8px; min-width:110px;">
+            {{ step.indicator }}
+            <span style="font-size:10px; font-weight:500; color:#94A3B8; text-align:center;">{{ step.name }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;refreshSpeed&quot;: {&quot;editor&quot;: &quot;float&quot;, &quot;default&quot;: 1.2, &quot;min&quot;: 0.4, &quot;max&quot;: 3.0, &quot;step&quot;: 0.1, &quot;tsType&quot;: &quot;number&quot;},
+  &quot;showConflicts&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;}
+}">
+
+class Component extends DCLogic {
+  state = {
+    pipelineStatuses: ['completed', 'completed', 'completed', 'completed'],
+    isRefreshing: false,
+    lastUpdated: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+  };
+
+  refreshTimers = [];
+
+  componentWillUnmount() {
+    this.refreshTimers.forEach(t => clearTimeout(t));
+  }
+
+  handleRefresh = () => {
+    if (this.state.isRefreshing) return;
+    this.refreshTimers.forEach(t => clearTimeout(t));
+    this.refreshTimers = [];
+
+    this.setState({
+      isRefreshing: true,
+      pipelineStatuses: ['pending', 'pending', 'pending', 'pending']
+    });
+
+    const speed = (this.props.refreshSpeed ?? 1.2) * 1000;
+
+    for (let i = 0; i < 4; i++) {
+      this.refreshTimers.push(setTimeout(() => {
+        this.setState(s => {
+          const st = [...s.pipelineStatuses];
+          st[i] = 'processing';
+          return { pipelineStatuses: st };
+        });
+      }, i * speed + 150));
+
+      this.refreshTimers.push(setTimeout(() => {
+        this.setState(s => {
+          const st = [...s.pipelineStatuses];
+          st[i] = 'completed';
+          const done = i === 3;
+          return {
+            pipelineStatuses: st,
+            isRefreshing: done ? false : true,
+            lastUpdated: done ? new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : s.lastUpdated
+          };
+        });
+      }, (i + 1) * speed));
+    }
+  };
+
+  makeIndicator(status) {
+    if (status === 'completed') {
+      return React.createElement('div', {
+        style: { width: 32, height: 32, borderRadius: '50%', background: 'rgba(16,185,129,0.1)', border: '2px solid #10B981', display: 'flex', alignItems: 'center', justifyContent: 'center' }
+      }, React.createElement('span', { style: { color: '#10B981', fontSize: 14, fontWeight: 700, lineHeight: 1 } }, '✓'));
+    }
+    if (status === 'processing') {
+      return React.createElement('div', {
+        style: { width: 32, height: 32, borderRadius: '50%', background: 'rgba(59,130,246,0.1)', border: '2px solid #3B82F6', display: 'flex', alignItems: 'center', justifyContent: 'center', animation: 'glow 1.5s ease-in-out infinite' }
+      }, React.createElement('div', {
+        style: { width: 8, height: 8, borderRadius: '50%', background: '#3B82F6', animation: 'pulse 1s ease-in-out infinite' }
+      }));
+    }
+    return React.createElement('div', {
+      style: { width: 32, height: 32, borderRadius: '50%', background: '#111827', border: '2px solid #1E293B', display: 'flex', alignItems: 'center', justifyContent: 'center' }
+    }, React.createElement('div', {
+      style: { width: 8, height: 8, borderRadius: '50%', background: '#334155' }
+    }));
+  }
+
+  renderVals() {
+    const showConflicts = this.props.showConflicts ?? true;
+
+    const positions = [
+      { commodity: 'Crude Oil', contract: 'Brent', region: 'ME / Hormuz', direction: 'LONG', exposure: '$47.5M', dirColor: '#10B981' },
+      { commodity: 'Natural Gas', contract: 'Henry Hub', region: 'US Gulf Coast', direction: 'SHORT', exposure: '$9.0M', dirColor: '#EF4444' },
+      { commodity: 'Base Metals', contract: 'LME Copper', region: 'Rotterdam / EU', direction: 'LONG', exposure: '$95.0M', dirColor: '#10B981' },
+      { commodity: 'Fertilizer', contract: 'Ammonia/Urea', region: 'Europe', direction: 'SHORT', exposure: '$17.5M', dirColor: '#EF4444' },
+      { commodity: 'Crude Oil', contract: 'WTI', region: 'US Gulf / Cushing', direction: 'SHORT', exposure: '$23.8M', dirColor: '#EF4444' },
+      { commodity: 'Natural Gas', contract: 'TTF', region: 'Netherlands / EU', direction: 'LONG', exposure: '$6.8M', dirColor: '#10B981' },
+      { commodity: 'Base Metals', contract: 'LME Aluminium', region: 'Asia-Pacific', direction: 'LONG', exposure: '$19.2M', dirColor: '#10B981' },
+      { commodity: 'Power', contract: 'PJM West Hub', region: 'US Mid-Atlantic', direction: 'SHORT', exposure: '$1.4M', dirColor: '#EF4444' },
+      { commodity: 'Agriculture', contract: 'Soybeans', region: 'Brazil / MT', direction: 'LONG', exposure: '$9.0M', dirColor: '#10B981' },
+      { commodity: 'Crude Oil', contract: 'Brent', region: 'North Sea', direction: 'LONG', exposure: '$11.4M', dirColor: '#10B981' }
+    ];
+
+    const allFeedEvents = [
+      { headline: 'Hormuz disruption drives largest oil supply shock on record', commodity: 'Crude Oil', region: 'Middle East', arrow: '↑', arrowColor: '#10B981', confidence: 87, confWidth: '87%', confPct: '87%', source: 'World Bank Group', tierColor: '#3B82F6', url: 'https://www.worldbank.org/en/topic/commodity-markets', isConflict: false },
+      { headline: 'Energy disruption confirmed across Hormuz-linked supply routes', commodity: 'Crude Oil', region: 'Middle East', arrow: '↑', arrowColor: '#10B981', confidence: 85, confWidth: '85%', confPct: '85%', source: 'Reuters', tierColor: '#3B82F6', url: 'https://www.reuters.com/markets/commodities/', isConflict: false },
+      { headline: 'Gulf smelter constraints drive LME warehouse withdrawals', commodity: 'Base Metals', region: 'Rotterdam / EU', arrow: '↑', arrowColor: '#10B981', confidence: 68, confWidth: '68%', confPct: '68%', source: 'World Economic Forum', tierColor: '#A78BFA', url: 'https://www.weforum.org', isConflict: false },
+      { headline: 'LME copper inventories fall toward multi-year lows', commodity: 'Base Metals', region: 'Rotterdam', arrow: '↑', arrowColor: '#10B981', confidence: 70, confWidth: '70%', confPct: '70%', source: 'ING Commodities', tierColor: '#A78BFA', url: 'https://think.ing.com/articles/commodities', isConflict: false },
+      { headline: 'Fertilizer prices projected to rise 31% on ME disruption', commodity: 'Fertilizer', region: 'Europe', arrow: '↑', arrowColor: '#10B981', confidence: 78, confWidth: '78%', confPct: '78%', source: 'World Bank Group', tierColor: '#3B82F6', url: 'https://www.worldbank.org/en/topic/commodity-markets', isConflict: false },
+      { headline: 'Chemical and resin forecasts revised sharply upward', commodity: 'Fertilizer', region: 'Europe', arrow: '↑', arrowColor: '#10B981', confidence: 72, confWidth: '72%', confPct: '72%', source: 'S&P Global', tierColor: '#A78BFA', url: 'https://www.spglobal.com/commodityinsights', isConflict: false },
+      { headline: 'TTF prices edge higher on cooler EU Q4 demand outlook', commodity: 'Natural Gas', region: 'Netherlands', arrow: '↑', arrowColor: '#10B981', confidence: 80, confWidth: '80%', confPct: '80%', source: 'ICE Exchange', tierColor: '#3B82F6', url: 'https://www.theice.com/market-data', isConflict: false },
+      { headline: 'Brazilian soybean harvest forecast revised upward', commodity: 'Agriculture', region: 'Brazil', arrow: '↓', arrowColor: '#EF4444', confidence: 82, confWidth: '82%', confPct: '82%', source: 'Reuters', tierColor: '#3B82F6', url: 'https://www.reuters.com/markets/commodities/', isConflict: false },
+      { headline: 'PJM summer reliability assessment — adequate reserves', commodity: 'Power', region: 'US Mid-Atl.', arrow: '—', arrowColor: '#64748B', confidence: 85, confWidth: '85%', confPct: '85%', source: 'Reuters', tierColor: '#3B82F6', url: 'https://www.reuters.com/business/energy/', isConflict: false },
+      { headline: 'Hormuz shipping volumes reportedly recovering (CONFLICTING)', commodity: 'Crude Oil', region: 'Middle East', arrow: '↓', arrowColor: '#F59E0B', confidence: 32, confWidth: '32%', confPct: '32%', source: 'Seeking Alpha', tierColor: '#FBBF24', url: 'https://seekingalpha.com', isConflict: true }
+    ];
+
+    const feedEvents = showConflicts ? allFeedEvents : allFeedEvents.filter(e => !e.isConflict);
+
+    const allBriefItems = [
+      {
+        commodity: 'Crude Oil', title: 'Hormuz Strait Supply Disruption', severity: 'CRITICAL',
+        severityColor: '#EF4444', severityBg: 'rgba(239,68,68,0.1)',
+        summary: 'Attacks on Hormuz corridor infrastructure reduced global oil supply by ~10M bbl/day. Brent +50% YTD. War-risk insurance zones widened for tankers.',
+        directionLabel: 'Bullish', directionColor: '#10B981', directionArrow: '↑',
+        positions: [{ label: 'POS-1001', detail: 'Brent LONG 500K bbl' }, { label: 'POS-1010', detail: 'Brent LONG 120K bbl' }],
+        confidence: 85, confWidth: '85%', confPct: '85%', confColor: '#10B981',
+        sources: [
+          { name: 'World Bank Group', tier: 'T1', tierColor: '#3B82F6', url: 'https://www.worldbank.org/en/topic/commodity-markets' },
+          { name: 'Reuters', tier: 'T1', tierColor: '#3B82F6', url: 'https://www.reuters.com/markets/commodities/' }
+        ],
+        hasConflict: showConflicts, conflictNote: 'Seeking Alpha (T3) claims shipping volumes recovering to ~80% — contradicts Tier 1 institutional assessment. Confidence penalty applied.'
+      },
+      {
+        commodity: 'Base Metals', title: 'LME Warehouse Withdrawal Surge', severity: 'HIGH',
+        severityColor: '#F59E0B', severityBg: 'rgba(245,158,11,0.1)',
+        summary: 'Gulf smelter constraints driving 150K+ mt LME withdrawals. Copper stocks at multi-year lows in Rotterdam.',
+        directionLabel: 'Bullish', directionColor: '#10B981', directionArrow: '↑',
+        positions: [{ label: 'POS-1003', detail: 'LME Copper LONG 10K mt' }],
+        confidence: 70, confWidth: '70%', confPct: '70%', confColor: '#3B82F6',
+        sources: [
+          { name: 'World Economic Forum', tier: 'T2', tierColor: '#A78BFA', url: 'https://www.weforum.org' },
+          { name: 'ING Commodities', tier: 'T2', tierColor: '#A78BFA', url: 'https://think.ing.com/articles/commodities' }
+        ],
+        hasConflict: false, conflictNote: ''
+      },
+      {
+        commodity: 'Fertilizer', title: 'ME-Driven Fertilizer Price Surge', severity: 'HIGH',
+        severityColor: '#F59E0B', severityBg: 'rgba(245,158,11,0.1)',
+        summary: 'Fertilizer prices projected +31% on cascading Middle East supply disruption. Ammonia feedstock costs elevated.',
+        directionLabel: 'Adverse', directionColor: '#EF4444', directionArrow: '↑',
+        positions: [{ label: 'POS-1004', detail: 'Ammonia/Urea SHORT 50K mt' }],
+        confidence: 75, confWidth: '75%', confPct: '75%', confColor: '#3B82F6',
+        sources: [
+          { name: 'World Bank Group', tier: 'T1', tierColor: '#3B82F6', url: 'https://www.worldbank.org/en/topic/commodity-markets' },
+          { name: 'S&P Global', tier: 'T2', tierColor: '#A78BFA', url: 'https://www.spglobal.com/commodityinsights' }
+        ],
+        hasConflict: false, conflictNote: ''
+      },
+      {
+        commodity: 'Natural Gas', title: 'TTF Q4 Forward Curve Strengthening', severity: 'MODERATE',
+        severityColor: '#3B82F6', severityBg: 'rgba(59,130,246,0.1)',
+        summary: 'TTF forwards modestly higher on colder-than-average Q4 demand outlook for NW Europe.',
+        directionLabel: 'Bullish', directionColor: '#10B981', directionArrow: '↑',
+        positions: [{ label: 'POS-1006', detail: 'TTF LONG 1.5M MMBtu' }],
+        confidence: 80, confWidth: '80%', confPct: '80%', confColor: '#10B981',
+        sources: [{ name: 'ICE Exchange', tier: 'T1', tierColor: '#3B82F6', url: 'https://www.theice.com/market-data' }],
+        hasConflict: false, conflictNote: ''
+      },
+      {
+        commodity: 'Agriculture', title: 'Soybean Harvest Upward Revision', severity: 'LOW',
+        severityColor: '#64748B', severityBg: 'rgba(100,116,139,0.1)',
+        summary: 'Favorable rainfall in Mato Grosso revised 2026 harvest forecast up ~3%.',
+        directionLabel: 'Bearish', directionColor: '#EF4444', directionArrow: '↓',
+        positions: [{ label: 'POS-1009', detail: 'Soybeans LONG 20K mt' }],
+        confidence: 82, confWidth: '82%', confPct: '82%', confColor: '#10B981',
+        sources: [{ name: 'Reuters', tier: 'T1', tierColor: '#3B82F6', url: 'https://www.reuters.com/markets/commodities/' }],
+        hasConflict: false, conflictNote: ''
+      },
+      {
+        commodity: 'Power', title: 'PJM Summer Reliability Assessment', severity: 'NEUTRAL',
+        severityColor: '#475569', severityBg: 'rgba(71,85,105,0.1)',
+        summary: 'Sufficient reserve margins projected. No emergency procedures anticipated under normal weather.',
+        directionLabel: 'Neutral', directionColor: '#64748B', directionArrow: '—',
+        positions: [{ label: 'POS-1008', detail: 'PJM West SHORT 30K MWh' }],
+        confidence: 85, confWidth: '85%', confPct: '85%', confColor: '#10B981',
+        sources: [{ name: 'Reuters', tier: 'T1', tierColor: '#3B82F6', url: 'https://www.reuters.com/business/energy/' }],
+        hasConflict: false, conflictNote: ''
+      }
+    ];
+
+    const stepNames = ['Portfolio Analysis', 'Source Verification', 'Event Extraction', 'Insight Generation'];
+    const pipelineSteps = this.state.pipelineStatuses.map((status, i) => ({
+      name: stepNames[i],
+      indicator: this.makeIndicator(status)
+    }));
+
+    return {
+      totalPositions: 10,
+      commoditiesCovered: 6,
+      regionsCovered: 9,
+      highPriorityCount: 3,
+      positions,
+      feedEvents,
+      feedEventCount: feedEvents.length + ' ',
+      briefItems: allBriefItems,
+      pipelineSteps,
+      handleRefresh: this.handleRefresh,
+      isRefreshing: this.state.isRefreshing,
+      isNotRefreshing: !this.state.isRefreshing,
+      lastUpdated: this.state.lastUpdated,
+      rejectedCount: true,
+      rejectedLabel: '2 sources auto-rejected · 3 events filtered as noise'
+    };
+  }
+}
+
+</script>
+</body>
+</html>

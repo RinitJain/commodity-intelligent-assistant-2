@@ -1,0 +1,47 @@
+{
+  "_description": "Tiered source trust registry for Layer 2 credibility gate. Any source NOT listed here is auto-rejected before extraction. Confidence ceiling applies regardless of how well-written or specific the individual article reads.",
+  "tiers": {
+    "TIER_1": {
+      "label": "Primary / Institutional / Exchange",
+      "confidence_ceiling": 1.00,
+      "base_weight": 0.95,
+      "sources": [
+        "World Bank Group", "Reuters", "Bloomberg", "ICE (Intercontinental Exchange) Notices",
+        "LME (London Metal Exchange) Official Notices", "CME Group Notices", "NOAA",
+        "U.S. Energy Information Administration (EIA)", "European Central Bank"
+      ]
+    },
+    "TIER_2": {
+      "label": "Licensed Trade Press / Specialist Desks",
+      "confidence_ceiling": 0.85,
+      "base_weight": 0.70,
+      "sources": [
+        "S&P Global Commodity Insights", "Platts", "Argus Media", "ING Commodities Desk",
+        "World Economic Forum", "CRU Group", "FXStreet Commodity Desk"
+      ]
+    },
+    "TIER_3": {
+      "label": "Secondary / Aggregator / Unverified Wire",
+      "confidence_ceiling": 0.55,
+      "base_weight": 0.35,
+      "sources": [
+        "Financial Content / MarketMinute", "Seeking Alpha", "Investing.com aggregated wire",
+        "Regional trade newsletters (unverified)"
+      ]
+    },
+    "UNLISTED": {
+      "label": "Not on registry",
+      "confidence_ceiling": 0.0,
+      "base_weight": 0.0,
+      "action": "AUTO_REJECT_BEFORE_EXTRACTION",
+      "sources": []
+    }
+  },
+  "corroboration_rules": {
+    "single_tier1_source": "no boost needed, ceiling already high",
+    "tier2_plus_tier2_independent": "corroboration_boost: +0.10",
+    "tier1_plus_tier2": "corroboration_boost: +0.05 (tier1 already near ceiling)",
+    "tier3_only_no_corroboration": "hard_cap: confidence cannot exceed 0.55",
+    "conflicting_reports_across_tiers": "flag_for_human_review: true, confidence_penalty: -0.20"
+  }
+}
